@@ -6,7 +6,7 @@ import (
 	"math"
 	"os"
 
-	m "github.com/sixnineone/mobilegles"
+	m "github.com/sixnineone/meui-render-gl"
 )
 
 func px2img(pix []uint32, w, h int32) *image.NRGBA {

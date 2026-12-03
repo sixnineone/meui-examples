@@ -11,7 +11,7 @@ import (
 	"os"
 
 	"github.com/sixnineone/meui-gl/sdl3"
-	"github.com/sixnineone/mobilegles"
+	mobilegles "github.com/sixnineone/meui-render-gl"
 )
 
 func main() {

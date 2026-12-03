@@ -31,7 +31,7 @@ import (
 	"github.com/sixnineone/meui-gl/sdl3"
 	"github.com/sixnineone/meui/graphics"
 	"github.com/sixnineone/meui/platform"
-	"github.com/sixnineone/mobilegles"
+	mobilegles "github.com/sixnineone/meui-render-gl"
 )
 
 // TestMain shuts SDL down after the run: a windowed test leaves the subsystems live, and

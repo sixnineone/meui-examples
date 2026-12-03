@@ -1,7 +1,7 @@
 package behaviour
 
 import (
-	"github.com/sixnineone/mobilegles"
+	mobilegles "github.com/sixnineone/meui-render-gl"
 	"os"
 	"testing"
 )

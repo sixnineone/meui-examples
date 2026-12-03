@@ -11,7 +11,7 @@ import (
 
 	"github.com/sixnineone/meui-gl/sdl3"
 	"github.com/sixnineone/meui/graphics"
-	"github.com/sixnineone/mobilegles"
+	mobilegles "github.com/sixnineone/meui-render-gl"
 
 	"github.com/sixnineone/meui-render"
 )

@@ -24,7 +24,7 @@ import (
 	"github.com/sixnineone/meui/platform"
 	"github.com/sixnineone/meui/qml"
 	"github.com/sixnineone/meui/theme"
-	"github.com/sixnineone/mobilegles"
+	mobilegles "github.com/sixnineone/meui-render-gl"
 
 	"github.com/sixnineone/meui-render"
 )

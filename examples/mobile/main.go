@@ -5,7 +5,7 @@ import (
 	"math"
 
 	"github.com/sixnineone/meui-gl/window"
-	"github.com/sixnineone/mobilegles"
+	mobilegles "github.com/sixnineone/meui-render-gl"
 )
 
 func main() {

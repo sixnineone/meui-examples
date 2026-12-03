@@ -8,7 +8,7 @@ import (
 
 	"github.com/sixnineone/meui/graphics"
 	"github.com/sixnineone/meui/widgets"
-	"github.com/sixnineone/mobilegles"
+	mobilegles "github.com/sixnineone/meui-render-gl"
 )
 
 // injectedTexts keeps the text buffers alive until SDL consumes them
