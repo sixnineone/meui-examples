@@ -26,7 +26,7 @@ import (
 	"github.com/sixnineone/meui/theme"
 	"github.com/sixnineone/mobilegles"
 
-	"github.com/sixnineone/meui-gl/render"
+	"github.com/sixnineone/meui-render"
 )
 
 // pixelsToImage converts 0xAARRGGBB bottom-up pixels to an NRGBA image.

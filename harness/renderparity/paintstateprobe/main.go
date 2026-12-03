@@ -28,7 +28,7 @@ import (
 	"github.com/sixnineone/meui/graphics/enums/paintstyle"
 	"github.com/sixnineone/mobilegles"
 
-	"github.com/sixnineone/meui-gl/render"
+	"github.com/sixnineone/meui-render"
 )
 
 const W, H = 640, 420

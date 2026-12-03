@@ -13,7 +13,7 @@ import (
 	"github.com/sixnineone/meui/graphics"
 	"github.com/sixnineone/mobilegles"
 
-	"github.com/sixnineone/meui-gl/render"
+	"github.com/sixnineone/meui-render"
 )
 
 const W, H = 300, 200

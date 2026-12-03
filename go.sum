@@ -16,6 +16,8 @@ github.com/sixnineone/meui v0.5.6 h1:CARYnBU+Clc3TLOfcs7VYDDGRnJyJYFxSrwvRReZ9Js
 github.com/sixnineone/meui v0.5.6/go.mod h1:00oKED0PHhWoTp722r3k71ULWk2L5u1RKP0l6DLCxZ4=
 github.com/sixnineone/meui-gl v0.3.7 h1:NaW0ETpSPqYsdWSLeLY2/ALicn6mjzMqtGdbMYybqGg=
 github.com/sixnineone/meui-gl v0.3.7/go.mod h1:9/fKJK+RaC/VablRIY3t/B2o1A/zwgL1mTvUyS9KSIk=
+github.com/sixnineone/meui-render v0.1.0 h1:ZkpLbv4pcvtTZ7g8H+kiTLK3nZUEtinQdV+xZwAs9n0=
+github.com/sixnineone/meui-render v0.1.0/go.mod h1:o4iQ7WS//u7MUDkOEebbNqjC/9rh0pcbnrl5qwv0L90=
 github.com/sixnineone/mobilegles v0.1.2 h1:kBqwi1bXDovXGMWQqsSTFJM2ezwHiD1vR20y2awvhrg=
 github.com/sixnineone/mobilegles v0.1.2/go.mod h1:PWu/llyrsJk1UbvUY0PUnOEv8MiaAb9gFsJjYU+ujBo=
 github.com/smacker/go-tree-sitter v0.0.0-20240827094217-dd81d9e9be82 h1:6C8qej6f1bStuePVkLSFxoU22XBS165D3klxlzRg8F4=
