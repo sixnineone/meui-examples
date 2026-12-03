@@ -4,7 +4,7 @@ go 1.25.0
 
 require (
 	github.com/sixnineone/meui v0.5.6
-	github.com/sixnineone/meui-gl v0.5.0
+	github.com/sixnineone/meui-gl v0.5.1
 )
 
 require github.com/sixnineone/meui-sdl v0.1.2 // indirect
