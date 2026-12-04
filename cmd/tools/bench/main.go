@@ -34,6 +34,7 @@ type stat struct {
 
 type result struct {
 	Scene        string  `json:"scene"`
+	Backend      string  `json:"backend"`
 	Width        int     `json:"width"`
 	Height       int     `json:"height"`
 	Warmup       int     `json:"warmup"`
@@ -58,6 +59,7 @@ func main() {
 	width := flag.Int("w", 1280, "logical width")
 	height := flag.Int("h", 900, "logical height")
 	preset := flag.String("preset", "web-light", "theme preset before parsing")
+	backend := flag.String("backend", "software", "software or gl")
 	jsonPath := flag.String("json", "", "write JSON result to this path")
 	flag.Parse()
 
@@ -76,9 +78,23 @@ func main() {
 	if info, ok := runtimeBuildInfo(); ok {
 		buildVersion = info
 	}
-	out := report{Mode: "software"}
+	out := report{Mode: *backend}
 	for _, path := range scenes {
-		r, err := benchScene(path, *width, *height, *preset, *frames, *warmup, buildVersion)
+		var r result
+		var err error
+		switch *backend {
+		case "software":
+			r, err = benchScene(path, *width, *height, *preset, *frames, *warmup, buildVersion)
+		case "gl":
+			if len(scenes) != 1 {
+				fmt.Fprintln(os.Stderr, "bench: -backend gl supports one scene per process")
+				os.Exit(2)
+			}
+			r, err = benchGL(path, *width, *height, *preset, *frames, *warmup, buildVersion)
+		default:
+			fmt.Fprintf(os.Stderr, "bench: unknown backend %q (software or gl)\n", *backend)
+			os.Exit(2)
+		}
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "bench: %s: %v\n", path, err)
 			os.Exit(1)
@@ -136,13 +152,20 @@ func benchScene(path string, w, h int, preset string, frames, warmup int, buildV
 	}
 	runtime.ReadMemStats(&after)
 
+	return summarize(path, "software", w, h, warmup, frames, samples, float64(after.TotalAlloc-before.TotalAlloc)/float64(frames), float64(after.Mallocs-before.Mallocs)/float64(frames), buildVersion), nil
+}
+
+func summarize(path, backend string, w, h, warmup, frames int, samples []time.Duration, allocBytes, allocObjects float64, buildVersion string) result {
 	sort.Slice(samples, func(i, j int) bool { return samples[i] < samples[j] })
 	ms := func(d time.Duration) float64 { return float64(d.Nanoseconds()) / 1e6 }
 	total := time.Duration(0)
 	for _, d := range samples {
 		total += d
 	}
-	mean := float64(total.Nanoseconds()) / float64(len(samples)) / 1e6
+	mean := 0.0
+	if len(samples) > 0 {
+		mean = float64(total.Nanoseconds()) / float64(len(samples)) / 1e6
+	}
 	at := func(p float64) float64 {
 		if len(samples) == 0 {
 			return 0
@@ -150,19 +173,15 @@ func benchScene(path string, w, h int, preset string, frames, warmup int, buildV
 		idx := int(p * float64(len(samples)-1))
 		return ms(samples[idx])
 	}
-	allocBytes := float64(after.TotalAlloc-before.TotalAlloc) / float64(frames)
-	allocObjects := float64(after.Mallocs-before.Mallocs) / float64(frames)
-
+	st := stat{MeanMS: mean, P50MS: at(0.50), P95MS: at(0.95), P99MS: at(0.99)}
+	if len(samples) > 0 {
+		st.MinMS, st.MaxMS = ms(samples[0]), ms(samples[len(samples)-1])
+	}
 	return result{
-		Scene:      path,
-		Width:      w,
-		Height:     h,
-		Warmup:     warmup,
-		Frames:     frames,
-		Paint:      stat{MeanMS: mean, P50MS: at(0.50), P95MS: at(0.95), P99MS: at(0.99), MinMS: ms(samples[0]), MaxMS: ms(samples[len(samples)-1])},
-		AllocBytes: allocBytes, AllocObjects: allocObjects,
+		Scene: path, Backend: backend, Width: w, Height: h, Warmup: warmup, Frames: frames,
+		Paint: st, AllocBytes: allocBytes, AllocObjects: allocObjects,
 		GoVersion: runtime.Version(), BuildVersion: buildVersion,
-	}, nil
+	}
 }
 
 func printResult(r result) {

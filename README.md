@@ -23,9 +23,16 @@ go run ./cmd/tools/bench -scene examples/parity/parity.qml -frames 120
 go run ./cmd/tools/bench -scene examples/parity/parity.qml -scene examples/mail/mail.qml -json bench.json
 ```
 
-The software device is the first backend because it is deterministic and needs
-no display. GL/SDL GPU modes and the Flutter Impeller/Skia baseline are tracked
-in [`docs/parity-tasks.md`](https://github.com/sixnineone/meui/blob/main/docs/parity-tasks.md).
+The software device is deterministic and needs no display. For the real GL
+paint path:
+
+```sh
+go run ./cmd/tools/bench -backend gl -scene examples/parity/parity.qml -frames 60
+```
+
+GL mode needs a window/GL context and measures the toolkit paint section inside
+the SDL/GL frame, not swap time. The Flutter Impeller/Skia baseline remains
+tracked in [`docs/parity-tasks.md`](https://github.com/sixnineone/meui/blob/main/docs/parity-tasks.md).
 
 ## QML preview hot reload
 
