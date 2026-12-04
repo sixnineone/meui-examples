@@ -61,6 +61,8 @@ func main() {
 	preset := flag.String("preset", "web-light", "theme preset before parsing")
 	backend := flag.String("backend", "software", "software or gl")
 	jsonPath := flag.String("json", "", "write JSON result to this path")
+	baselinePath := flag.String("baseline", "", "compare against an earlier JSON report")
+	maxRegression := flag.Float64("max-regression", 5, "fail when p50/p95 regress more than this percent")
 	flag.Parse()
 
 	if len(scenes) == 0 {
@@ -77,6 +79,15 @@ func main() {
 	buildVersion := ""
 	if info, ok := runtimeBuildInfo(); ok {
 		buildVersion = info
+	}
+	var baseline *report
+	if *baselinePath != "" {
+		b, err := readReport(*baselinePath)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "bench: baseline: %v\n", err)
+			os.Exit(1)
+		}
+		baseline = &b
 	}
 	out := report{Mode: *backend}
 	for _, path := range scenes {
@@ -103,6 +114,13 @@ func main() {
 		printResult(r)
 	}
 
+	regressed := false
+	if baseline != nil {
+		cmp, reg := compareReports(*baseline, out, *maxRegression)
+		printComparisons(cmp)
+		regressed = reg
+	}
+
 	if *jsonPath != "" {
 		b, err := json.MarshalIndent(out, "", "  ")
 		if err != nil {
@@ -114,6 +132,9 @@ func main() {
 			os.Exit(1)
 		}
 		fmt.Printf("bench: wrote %s\n", *jsonPath)
+	}
+	if regressed {
+		os.Exit(1)
 	}
 }
 
@@ -181,6 +202,78 @@ func summarize(path, backend string, w, h, warmup, frames int, samples []time.Du
 		Scene: path, Backend: backend, Width: w, Height: h, Warmup: warmup, Frames: frames,
 		Paint: st, AllocBytes: allocBytes, AllocObjects: allocObjects,
 		GoVersion: runtime.Version(), BuildVersion: buildVersion,
+	}
+}
+
+type comparison struct {
+	Scene      string
+	Backend    string
+	Metric     string
+	BaselineMS float64
+	CurrentMS  float64
+	DeltaPct   float64
+	Regressed  bool
+}
+
+func readReport(path string) (report, error) {
+	var r report
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return r, err
+	}
+	if err := json.Unmarshal(data, &r); err != nil {
+		return r, err
+	}
+	return r, nil
+}
+
+// compareReports matches scenes by path and compares paint p50/p95. A missing
+// baseline scene is skipped rather than treated as a regression.
+func compareReports(base, cur report, maxPct float64) ([]comparison, bool) {
+	byScene := make(map[string]result, len(base.Results))
+	for _, r := range base.Results {
+		byScene[r.Scene] = r
+	}
+	var out []comparison
+	regressed := false
+	for _, c := range cur.Results {
+		b, ok := byScene[c.Scene]
+		if !ok || b.Paint.P50MS <= 0 {
+			continue
+		}
+		for _, m := range []struct {
+			name string
+			b, c float64
+		}{
+			{"p50", b.Paint.P50MS, c.Paint.P50MS},
+			{"p95", b.Paint.P95MS, c.Paint.P95MS},
+		} {
+			delta := (m.c - m.b) / m.b * 100
+			reg := delta > maxPct
+			if reg {
+				regressed = true
+			}
+			out = append(out, comparison{
+				Scene: c.Scene, Backend: c.Backend, Metric: m.name,
+				BaselineMS: m.b, CurrentMS: m.c, DeltaPct: delta, Regressed: reg,
+			})
+		}
+	}
+	return out, regressed
+}
+
+func printComparisons(cmp []comparison) {
+	if len(cmp) == 0 {
+		fmt.Println("bench: no matching baseline scenes")
+		return
+	}
+	for _, c := range cmp {
+		mark := ""
+		if c.Regressed {
+			mark = " REGRESSED"
+		}
+		fmt.Printf("%-34s %-8s %s %8.2fms -> %8.2fms  %+6.1f%%%s\n",
+			short(c.Scene), c.Backend, c.Metric, c.BaselineMS, c.CurrentMS, c.DeltaPct, mark)
 	}
 }
 

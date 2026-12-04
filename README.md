@@ -30,6 +30,14 @@ paint path:
 go run ./cmd/tools/bench -backend gl -scene examples/parity/parity.qml -frames 60
 ```
 
+Compare two runs (fails with exit 1 if p50/p95 regress beyond the threshold):
+
+```sh
+go run ./cmd/tools/bench -scene examples/parity/parity.qml -json baseline.json
+go run ./cmd/tools/bench -scene examples/parity/parity.qml \
+  -baseline baseline.json -max-regression 5
+```
+
 GL mode needs a window/GL context and measures the toolkit paint section inside
 the SDL/GL frame, not swap time. The Flutter Impeller/Skia baseline remains
 tracked in [`docs/parity-tasks.md`](https://github.com/sixnineone/meui/blob/main/docs/parity-tasks.md).
