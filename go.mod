@@ -3,7 +3,7 @@ module github.com/sixnineone/meui-examples
 go 1.25.0
 
 require (
-	github.com/sixnineone/meui v0.5.54
+	github.com/sixnineone/meui v0.5.55
 	github.com/sixnineone/meui-gl v0.5.19
 )
 
