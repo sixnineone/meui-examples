@@ -1,8 +1,8 @@
 // Team admin — the dark enterprise counterpart to the ops console.
 //
-// A navigation rail, a top bar with search, role filter and the primary action, a member
-// table that drives a detail pane, and an invite dialog drawn as an in-scene overlay (so a
-// headless shot can show it).
+// A responsive navigation rail, a top bar with search, role filter and the primary action,
+// a member table that drives a detail pane, and an invite dialog drawn as an in-scene
+// overlay (so a headless shot can show it).
 Window {
   id: root
   width: 1280
@@ -16,10 +16,11 @@ Window {
 
     // ── Navigation rail ─────────────────────────────────────────────
     Rectangle {
-      x: 0
-      y: 0
+      anchors.left: parent.left
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.bottomMargin: 30
       width: 72
-      height: 770
       color: "#232323"
     }
 
@@ -57,34 +58,37 @@ Window {
     }
 
     Rectangle {
-      x: 0
+      anchors.left: parent.left
+      anchors.right: parent.right
       y: 88
-      width: 1280
       height: 1
       color: "#3A3A3A"
     }
 
     TextField {
       id: searchField
-      x: 620
+      anchors.right: parent.right
+      anchors.rightMargin: 298
       y: 30
-      width: 240
+      width: 200
       height: 36
       placeholderText: "Search name or email"
     }
 
     ComboBox {
       id: roleFilter
-      x: 872
+      anchors.right: parent.right
+      anchors.rightMargin: 156
       y: 30
-      width: 150
+      width: 130
       height: 36
       placeholderText: "All roles"
     }
 
     Button {
       id: inviteButton
-      x: 1064
+      anchors.right: parent.right
+      anchors.rightMargin: 24
       y: 28
       width: 120
       height: 40
@@ -93,187 +97,202 @@ Window {
 
     // ── Members table ───────────────────────────────────────────────
     Rectangle {
-      x: 104
-      y: 104
-      width: 792
-      height: 640
+      id: tableCard
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.leftMargin: 104
+      anchors.rightMargin: 336
+      anchors.topMargin: 104
+      anchors.bottomMargin: 46
       radius: 8
       color: "#2B2B2B"
       border.width: 1
       border.color: "#3A3A3A"
-    }
 
-    Text {
-      x: 124
-      y: 122
-      width: 200
-      height: 18
-      text: "MEMBERS"
-      font.pixelSize: 8
-      font.weight: 700
-      color: "#9A9A9A"
-    }
+      Text {
+        x: 20
+        y: 18
+        width: 200
+        height: 18
+        text: "MEMBERS"
+        font.pixelSize: 8
+        font.weight: 700
+        color: "#9A9A9A"
+      }
 
-    DataTable {
-      id: membersTable
-      x: 120
-      y: 148
-      width: 760
-      height: 580
-      alternatingRows: true
-      showHeader: true
-      showGrid: false
+      DataTable {
+        id: membersTable
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: 16
+        anchors.rightMargin: 16
+        anchors.topMargin: 44
+        anchors.bottomMargin: 16
+        alternatingRows: true
+        showHeader: true
+        showGrid: false
+      }
     }
 
     // ── Detail pane ─────────────────────────────────────────────────
     Rectangle {
-      x: 912
-      y: 104
+      id: detailPane
+      anchors.right: parent.right
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.rightMargin: 24
+      anchors.topMargin: 104
+      anchors.bottomMargin: 46
       width: 296
-      height: 640
       radius: 8
       color: "#2B2B2B"
       border.width: 1
       border.color: "#3A3A3A"
-    }
 
-    Text {
-      x: 928
-      y: 122
-      width: 200
-      height: 18
-      text: "MEMBER"
-      font.pixelSize: 8
-      font.weight: 700
-      color: "#9A9A9A"
-    }
+      Text {
+        x: 16
+        y: 18
+        width: 200
+        height: 18
+        text: "MEMBER"
+        font.pixelSize: 8
+        font.weight: 700
+        color: "#9A9A9A"
+      }
 
-    Text {
-      id: detailName
-      x: 928
-      y: 150
-      width: 264
-      height: 26
-      text: "Select a member."
-      font.pixelSize: 14
-      font.weight: 400
-      color: "#FFFFFF"
-    }
+      Text {
+        id: detailName
+        x: 16
+        y: 46
+        width: 264
+        height: 26
+        text: "Select a member."
+        font.pixelSize: 14
+        font.weight: 400
+        color: "#FFFFFF"
+      }
 
-    Text {
-      id: detailRole
-      x: 928
-      y: 178
-      width: 264
-      height: 20
-      text: ""
-      font.pixelSize: 9
-      font.weight: 400
-      color: "#A6A6A6"
-    }
+      Text {
+        id: detailRole
+        x: 16
+        y: 74
+        width: 264
+        height: 20
+        text: ""
+        font.pixelSize: 9
+        font.weight: 400
+        color: "#A6A6A6"
+      }
 
-    Rectangle {
-      x: 928
-      y: 214
-      width: 264
-      height: 1
-      color: "#3A3A3A"
-    }
+      Rectangle {
+        x: 16
+        y: 110
+        width: 264
+        height: 1
+        color: "#3A3A3A"
+      }
 
-    Text {
-      x: 928
-      y: 230
-      width: 120
-      height: 16
-      text: "STATUS"
-      font.pixelSize: 8
-      font.weight: 700
-      color: "#9A9A9A"
-    }
+      Text {
+        x: 16
+        y: 126
+        width: 120
+        height: 16
+        text: "STATUS"
+        font.pixelSize: 8
+        font.weight: 700
+        color: "#9A9A9A"
+      }
 
-    Text {
-      id: detailStatus
-      x: 928
-      y: 248
-      width: 264
-      height: 20
-      text: ""
-      font.pixelSize: 10
-      font.weight: 600
-      color: "#FFFFFF"
-    }
+      Text {
+        id: detailStatus
+        x: 16
+        y: 144
+        width: 264
+        height: 20
+        text: ""
+        font.pixelSize: 10
+        font.weight: 600
+        color: "#FFFFFF"
+      }
 
-    Rectangle {
-      x: 928
-      y: 294
-      width: 264
-      height: 1
-      color: "#3A3A3A"
-    }
+      Rectangle {
+        x: 16
+        y: 190
+        width: 264
+        height: 1
+        color: "#3A3A3A"
+      }
 
-    Switch {
-      id: billingSwitch
-      x: 928
-      y: 312
-      width: 44
-      height: 24
-    }
+      Switch {
+        id: billingSwitch
+        x: 16
+        y: 208
+        width: 44
+        height: 24
+      }
 
-    Text {
-      x: 988
-      y: 314
-      width: 200
-      height: 20
-      text: "Can manage billing"
-      font.pixelSize: 9
-      font.weight: 400
-      color: "#D6D6D6"
-    }
+      Text {
+        x: 60
+        y: 210
+        width: 220
+        height: 20
+        text: "Can manage billing"
+        font.pixelSize: 9
+        font.weight: 400
+        color: "#D6D6D6"
+      }
 
-    Button {
-      id: saveButton
-      x: 928
-      y: 372
-      width: 120
-      height: 36
-      text: "Save"
-    }
+      Button {
+        id: saveButton
+        x: 16
+        y: 268
+        width: 120
+        height: 36
+        text: "Save"
+      }
 
-    Button {
-      id: removeButton
-      x: 1060
-      y: 372
-      width: 132
-      height: 36
-      text: "Remove"
-    }
+      Button {
+        id: removeButton
+        x: 148
+        y: 268
+        width: 132
+        height: 36
+        text: "Remove"
+      }
 
-    Text {
-      x: 928
-      y: 430
-      width: 264
-      height: 80
-      text: "Removing a member keeps their content and revokes their access."
-      font.pixelSize: 8
-      font.weight: 400
-      color: "#8F8F8F"
-      wrapMode: "wordWrap"
-      lineHeight: 1.6
+      Text {
+        x: 16
+        y: 326
+        width: 264
+        height: 80
+        text: "Removing a member keeps their content and revokes their access."
+        font.pixelSize: 8
+        font.weight: 400
+        color: "#8F8F8F"
+        wrapMode: "wordWrap"
+        lineHeight: 1.6
+      }
     }
 
     // ── Status bar and snackbar ─────────────────────────────────────
     StatusBar {
       id: statusBar
-      x: 0
-      y: 770
-      width: 1280
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
       height: 30
     }
 
     Snackbar {
       id: snackbar
-      x: 24
-      y: 706
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      anchors.leftMargin: 24
+      anchors.bottomMargin: 46
       width: 380
       height: 44
     }
@@ -281,10 +300,7 @@ Window {
     // ── Invite dialog: an in-scene overlay ──────────────────────────
     Rectangle {
       id: scrim
-      x: 0
-      y: 0
-      width: 1280
-      height: 800
+      anchors.fill: parent
       color: "#B3000000"
       z: 50
       visible: false
@@ -292,8 +308,7 @@ Window {
 
     Rectangle {
       id: inviteDialog
-      x: 440
-      y: 230
+      anchors.centerIn: parent
       width: 400
       height: 290
       radius: 14

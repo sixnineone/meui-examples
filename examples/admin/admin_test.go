@@ -6,6 +6,7 @@ package main
 import (
 	"testing"
 
+	"github.com/sixnineone/meui"
 	"github.com/sixnineone/meui/view"
 )
 
@@ -106,5 +107,32 @@ func TestRemovingNeedsASelection(t *testing.T) {
 		if m.email == "port@atlas.dev" {
 			t.Fatal("the removed member is still in the model")
 		}
+	}
+}
+
+func TestLayoutFillsTheWindowWidth(t *testing.T) {
+	load := func(w, h int) (*admin, *view.Scene) {
+		scene, err := view.Load("admin.qml", "windows11-dark", w, h)
+		if err != nil {
+			t.Fatal(err)
+		}
+		a := wire(scene)
+		if w, ok := scene.Root.(*meui.Window); ok {
+			w.ValidateLayout()
+		}
+		return a, scene
+	}
+	_, narrowScene := load(1024, 768)
+	_, wideScene := load(1440, 900)
+	nw := narrowScene.Get("membersTable").FrameRect().Width
+	ww := wideScene.Get("membersTable").FrameRect().Width
+	if nw <= 0 || ww <= 0 {
+		t.Fatalf("table widths = %v/%v", nw, ww)
+	}
+	if ww <= nw {
+		t.Fatalf("table did not grow with the window: %v -> %v", nw, ww)
+	}
+	if got := narrowScene.Get("statusBar").FrameRect().Width; got < 1020 {
+		t.Fatalf("status bar width at 1024 = %v", got)
 	}
 }

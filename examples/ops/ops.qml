@@ -1,13 +1,8 @@
 // Ops console — an enterprise-shaped application, not a widget gallery.
 //
-// The scene is a SPLIT workspace: a service tree on the left, the runs table in the middle,
-// a run inspector on the right, a log strip along the bottom and a status bar under it. The
-// imported `demo_meui_imported` app is the kitchen sink; this one is what a real internal
-// tool looks like on the same widgets: dense rows, selection driving a detail pane, and
-// actions in a menu and a header.
-//
-// Everything is wired from Go by id (see main.go): the tree filters the table, the table
-// fills the inspector, New run appends a row and a log line.
+// The scene is a responsive SPLIT workspace: a service tree on the left, the runs table in
+// the middle, a run inspector on the right, a log strip along the bottom and a status bar
+// under it. Everything is wired from Go by id (see main.go).
 Window {
   id: root
   width: 1280
@@ -21,9 +16,9 @@ Window {
 
     // ── Menubar ─────────────────────────────────────────────────────
     Rectangle {
-      x: 0
+      anchors.left: parent.left
+      anchors.right: parent.right
       y: 0
-      width: 1280
       height: 30
       color: "#FFFFFF"
     }
@@ -38,17 +33,17 @@ Window {
 
     // ── Header: the app's name and its two actions ───────────────────
     Rectangle {
-      x: 0
+      anchors.left: parent.left
+      anchors.right: parent.right
       y: 30
-      width: 1280
       height: 56
       color: "#FFFFFF"
     }
 
     Rectangle {
-      x: 0
+      anchors.left: parent.left
+      anchors.right: parent.right
       y: 85
-      width: 1280
       height: 1
       color: "#E5E7EB"
     }
@@ -79,7 +74,8 @@ Window {
 
     Button {
       id: refreshButton
-      x: 1048
+      anchors.right: parent.right
+      anchors.rightMargin: 140
       y: 40
       width: 100
       height: 36
@@ -88,7 +84,8 @@ Window {
 
     Button {
       id: newRunButton
-      x: 1158
+      anchors.right: parent.right
+      anchors.rightMargin: 24
       y: 40
       width: 104
       height: 36
@@ -97,153 +94,172 @@ Window {
 
     // ── Sidebar: environments and their services ─────────────────────
     Rectangle {
-      x: 0
-      y: 86
+      id: sidebar
+      anchors.left: parent.left
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.topMargin: 86
+      anchors.bottomMargin: 100
       width: 250
-      height: 614
       color: "#FFFFFF"
-    }
 
-    Text {
-      x: 16
-      y: 100
-      width: 200
-      height: 16
-      text: "ENVIRONMENTS"
-      font.pixelSize: 8
-      font.weight: 700
-      color: "#9CA3AF"
-    }
+      Text {
+        x: 16
+        y: 14
+        width: 200
+        height: 16
+        text: "ENVIRONMENTS"
+        font.pixelSize: 8
+        font.weight: 700
+        color: "#9CA3AF"
+      }
 
-    Tree {
-      id: serviceTree
-      x: 0
-      y: 122
-      width: 250
-      height: 566
-      itemHeight: 26
+      Tree {
+        id: serviceTree
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.topMargin: 36
+        itemHeight: 26
+      }
     }
 
     // ── The runs table ───────────────────────────────────────────────
     Rectangle {
-      x: 250
-      y: 86
-      width: 740
-      height: 614
+      id: runsCard
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.leftMargin: 250
+      anchors.rightMargin: 290
+      anchors.topMargin: 86
+      anchors.bottomMargin: 100
       color: "#FFFFFF"
       border.width: 1
       border.color: "#E5E7EB"
-    }
 
-    Text {
-      id: tableTitle
-      x: 268
-      y: 98
-      width: 400
-      height: 24
-      text: "Runs"
-      font.pixelSize: 12
-      font.weight: 700
-      color: "#111827"
-    }
+      Text {
+        id: tableTitle
+        x: 18
+        y: 12
+        width: 400
+        height: 24
+        text: "Runs"
+        font.pixelSize: 12
+        font.weight: 700
+        color: "#111827"
+      }
 
-    Text {
-      id: tableCount
-      x: 700
-      y: 102
-      width: 270
-      height: 18
-      text: ""
-      font.pixelSize: 9
-      font.weight: 400
-      color: "#6B7280"
-      horizontalAlignment: "right"
-    }
+      Text {
+        id: tableCount
+        anchors.right: parent.right
+        anchors.rightMargin: 18
+        y: 16
+        width: 270
+        height: 18
+        text: ""
+        font.pixelSize: 9
+        font.weight: 400
+        color: "#6B7280"
+        horizontalAlignment: "right"
+      }
 
-    DataTable {
-      id: runsTable
-      x: 268
-      y: 132
-      width: 704
-      height: 548
-      alternatingRows: true
-      showHeader: true
-      showGrid: false
+      DataTable {
+        id: runsTable
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.bottom: parent.bottom
+        anchors.leftMargin: 18
+        anchors.rightMargin: 18
+        anchors.topMargin: 46
+        anchors.bottomMargin: 16
+        alternatingRows: true
+        showHeader: true
+        showGrid: false
+      }
     }
 
     // ── Inspector ────────────────────────────────────────────────────
     Rectangle {
-      x: 990
-      y: 86
+      id: inspector
+      anchors.right: parent.right
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.topMargin: 86
+      anchors.bottomMargin: 100
       width: 290
-      height: 614
       color: "#FFFFFF"
-    }
 
-    Text {
-      x: 1008
-      y: 100
-      width: 240
-      height: 20
-      text: "SELECTED RUN"
-      font.pixelSize: 8
-      font.weight: 700
-      color: "#9CA3AF"
-    }
+      Text {
+        x: 18
+        y: 14
+        width: 240
+        height: 20
+        text: "SELECTED RUN"
+        font.pixelSize: 8
+        font.weight: 700
+        color: "#9CA3AF"
+      }
 
-    Text {
-      x: 1008
-      y: 122
-      width: 254
-      height: 18
-      text: "Click a row to inspect it."
-      font.pixelSize: 8
-      font.weight: 400
-      color: "#9CA3AF"
-    }
+      Text {
+        x: 18
+        y: 36
+        width: 254
+        height: 18
+        text: "Click a row to inspect it."
+        font.pixelSize: 8
+        font.weight: 400
+        color: "#9CA3AF"
+      }
 
-    Text { x: 1008; y: 152; width: 70; height: 14; text: "Service"; font.pixelSize: 8; color: "#9CA3AF" }
-    Text { id: inspService; x: 1008; y: 168; width: 254; height: 20; text: "—"; font.pixelSize: 10; font.weight: 600; color: "#111827" }
+      Text { x: 18; y: 66; width: 70; height: 14; text: "Service"; font.pixelSize: 8; color: "#9CA3AF" }
+      Text { id: inspService; x: 18; y: 82; width: 254; height: 20; text: "—"; font.pixelSize: 10; font.weight: 600; color: "#111827" }
 
-    Text { x: 1008; y: 204; width: 70; height: 14; text: "Status"; font.pixelSize: 8; color: "#9CA3AF" }
-    Text { id: inspStatus; x: 1008; y: 220; width: 254; height: 20; text: "—"; font.pixelSize: 10; font.weight: 600; color: "#111827" }
+      Text { x: 18; y: 118; width: 70; height: 14; text: "Status"; font.pixelSize: 8; color: "#9CA3AF" }
+      Text { id: inspStatus; x: 18; y: 134; width: 254; height: 20; text: "—"; font.pixelSize: 10; font.weight: 600; color: "#111827" }
 
-    Text { x: 1008; y: 256; width: 70; height: 14; text: "Duration"; font.pixelSize: 8; color: "#9CA3AF" }
-    Text { id: inspDuration; x: 1008; y: 272; width: 254; height: 20; text: "—"; font.pixelSize: 10; font.weight: 400; color: "#374151" }
+      Text { x: 18; y: 170; width: 70; height: 14; text: "Duration"; font.pixelSize: 8; color: "#9CA3AF" }
+      Text { id: inspDuration; x: 18; y: 186; width: 254; height: 20; text: "—"; font.pixelSize: 10; font.weight: 400; color: "#374151" }
 
-    Text { x: 1008; y: 308; width: 70; height: 14; text: "Started"; font.pixelSize: 8; color: "#9CA3AF" }
-    Text { id: inspStarted; x: 1008; y: 324; width: 254; height: 20; text: "—"; font.pixelSize: 10; font.weight: 400; color: "#374151" }
+      Text { x: 18; y: 222; width: 70; height: 14; text: "Started"; font.pixelSize: 8; color: "#9CA3AF" }
+      Text { id: inspStarted; x: 18; y: 238; width: 254; height: 20; text: "—"; font.pixelSize: 10; font.weight: 400; color: "#374151" }
 
-    Text { x: 1008; y: 360; width: 70; height: 14; text: "Owner"; font.pixelSize: 8; color: "#9CA3AF" }
-    Text { id: inspOwner; x: 1008; y: 376; width: 254; height: 20; text: "—"; font.pixelSize: 10; font.weight: 400; color: "#374151" }
+      Text { x: 18; y: 274; width: 70; height: 14; text: "Owner"; font.pixelSize: 8; color: "#9CA3AF" }
+      Text { id: inspOwner; x: 18; y: 290; width: 254; height: 20; text: "—"; font.pixelSize: 10; font.weight: 400; color: "#374151" }
 
-    Rectangle {
-      x: 1008
-      y: 412
-      width: 254
-      height: 1
-      color: "#E5E7EB"
-    }
+      Rectangle {
+        x: 18
+        y: 326
+        width: 254
+        height: 1
+        color: "#E5E7EB"
+      }
 
-    Text {
-      id: inspHint
-      x: 1008
-      y: 426
-      width: 254
-      height: 60
-      text: "The pane reads the table's own row, so a sort never desynchronises the detail."
-      font.pixelSize: 8
-      font.weight: 400
-      color: "#9CA3AF"
-      wrapMode: "wordWrap"
-      lineHeight: 1.5
+      Text {
+        id: inspHint
+        x: 18
+        y: 340
+        width: 254
+        height: 60
+        text: "The pane reads the table's own row, so a sort never desynchronises the detail."
+        font.pixelSize: 8
+        font.weight: 400
+        color: "#9CA3AF"
+        wrapMode: "wordWrap"
+        lineHeight: 1.5
+      }
     }
 
     // ── Log strip ────────────────────────────────────────────────────
     Rectangle {
-      x: 250
-      y: 700
-      width: 1030
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      anchors.leftMargin: 250
+      anchors.bottomMargin: 30
       height: 70
       color: "#0F172A"
     }
@@ -266,16 +282,18 @@ Window {
     // ── Status bar ───────────────────────────────────────────────────
     StatusBar {
       id: statusBar
-      x: 0
-      y: 770
-      width: 1280
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
       height: 30
     }
 
     Snackbar {
       id: snackbar
-      x: 24
-      y: 706
+      anchors.left: parent.left
+      anchors.bottom: parent.bottom
+      anchors.leftMargin: 24
+      anchors.bottomMargin: 100
       width: 360
       height: 44
     }
