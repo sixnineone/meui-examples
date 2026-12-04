@@ -27,6 +27,18 @@ The software device is the first backend because it is deterministic and needs
 no display. GL/SDL GPU modes and the Flutter Impeller/Skia baseline are tracked
 in [`docs/parity-tasks.md`](https://github.com/sixnineone/meui/blob/main/docs/parity-tasks.md).
 
+## QML preview hot reload
+
+`cmd/tools/qmlpreview` runs a QML scene in a real window and reloads it when the
+scene or `resources/` changes:
+
+```sh
+go run ./cmd/tools/qmlpreview -w 1280 -h 900 examples/parity/parity.qml
+```
+
+This is QML/asset hot reload only: a preview has no application Go behaviour to
+preserve. Go-state-preserving reload is a separate task.
+
 `meui-render-sdlgpu` has its own demos:
 
 ```sh
