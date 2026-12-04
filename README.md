@@ -12,6 +12,21 @@ go run ./examples/dashboard
 go run ./cmd/tools/qmlfmt --help
 ```
 
+## Frame benchmark
+
+`cmd/tools/bench` measures scene paint cost through the software device. It
+reports p50/p95/p99 frame time and allocations per frame, and writes the same
+data as JSON for cross-renderer and cross-framework comparisons.
+
+```sh
+go run ./cmd/tools/bench -scene examples/parity/parity.qml -frames 120
+go run ./cmd/tools/bench -scene examples/parity/parity.qml -scene examples/mail/mail.qml -json bench.json
+```
+
+The software device is the first backend because it is deterministic and needs
+no display. GL/SDL GPU modes and the Flutter Impeller/Skia baseline are tracked
+in [`docs/parity-tasks.md`](https://github.com/sixnineone/meui/blob/main/docs/parity-tasks.md).
+
 `meui-render-sdlgpu` has its own demos:
 
 ```sh
