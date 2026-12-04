@@ -41,7 +41,7 @@ Window {
       width: 400
       height: 32
       text: "Members"
-      font.pixelSize: 16
+      font.pixelSize: 22
       font.weight: 700
       color: "#FFFFFF"
     }
@@ -52,7 +52,7 @@ Window {
       width: 400
       height: 18
       text: "atlas · one team, one workspace"
-      font.pixelSize: 9
+      font.pixelSize: 12
       font.weight: 400
       color: "#A6A6A6"
     }
@@ -117,7 +117,7 @@ Window {
         width: 200
         height: 18
         text: "MEMBERS"
-        font.pixelSize: 8
+        font.pixelSize: 11
         font.weight: 700
         color: "#9A9A9A"
       }
@@ -159,7 +159,7 @@ Window {
         width: 200
         height: 18
         text: "MEMBER"
-        font.pixelSize: 8
+        font.pixelSize: 11
         font.weight: 700
         color: "#9A9A9A"
       }
@@ -171,7 +171,7 @@ Window {
         width: 264
         height: 26
         text: "Select a member."
-        font.pixelSize: 14
+        font.pixelSize: 18
         font.weight: 400
         color: "#FFFFFF"
       }
@@ -183,7 +183,7 @@ Window {
         width: 264
         height: 20
         text: ""
-        font.pixelSize: 9
+        font.pixelSize: 12
         font.weight: 400
         color: "#A6A6A6"
       }
@@ -202,7 +202,7 @@ Window {
         width: 120
         height: 16
         text: "STATUS"
-        font.pixelSize: 8
+        font.pixelSize: 11
         font.weight: 700
         color: "#9A9A9A"
       }
@@ -214,7 +214,7 @@ Window {
         width: 264
         height: 20
         text: ""
-        font.pixelSize: 10
+        font.pixelSize: 13
         font.weight: 600
         color: "#FFFFFF"
       }
@@ -241,7 +241,7 @@ Window {
         width: 220
         height: 20
         text: "Can manage billing"
-        font.pixelSize: 9
+        font.pixelSize: 12
         font.weight: 400
         color: "#D6D6D6"
       }
@@ -270,7 +270,7 @@ Window {
         width: 264
         height: 80
         text: "Removing a member keeps their content and revokes their access."
-        font.pixelSize: 8
+        font.pixelSize: 11
         font.weight: 400
         color: "#8F8F8F"
         wrapMode: "wordWrap"
@@ -325,7 +325,7 @@ Window {
         width: 340
         height: 26
         text: "Invite a teammate"
-        font.pixelSize: 13
+        font.pixelSize: 18
         font.weight: 700
         color: "#FFFFFF"
       }
@@ -336,7 +336,7 @@ Window {
         width: 352
         height: 36
         text: "They get an email with a link to join this workspace as an editor."
-        font.pixelSize: 9
+        font.pixelSize: 12
         font.weight: 400
         color: "#A6A6A6"
         wrapMode: "wordWrap"
@@ -349,7 +349,7 @@ Window {
         width: 200
         height: 16
         text: "Work email"
-        font.pixelSize: 8
+        font.pixelSize: 11
         font.weight: 600
         color: "#B5B5B5"
       }
@@ -370,7 +370,7 @@ Window {
         width: 352
         height: 16
         text: ""
-        font.pixelSize: 8
+        font.pixelSize: 11
         font.weight: 400
         color: "#F87171"
         visible: false

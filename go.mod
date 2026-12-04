@@ -3,13 +3,13 @@ module github.com/sixnineone/meui-examples
 go 1.25.0
 
 require (
-	github.com/sixnineone/meui v0.5.57
+	github.com/sixnineone/meui v0.5.58
 	github.com/sixnineone/meui-gl v0.5.19
+	github.com/sixnineone/meui-sdl v0.1.6
 )
 
 require (
 	github.com/go-text/typesetting v0.3.5 // indirect
-	github.com/sixnineone/meui-sdl v0.1.6 // indirect
 	github.com/sixnineone/meui-shaders v0.1.3 // indirect
 )
 

@@ -51,23 +51,23 @@ Window {
     Text {
       id: appTitle
       x: 20
-      y: 44
-      width: 400
-      height: 28
+      y: 40
+      width: 180
+      height: 30
       text: "Ops console"
-      font.pixelSize: 14
+      font.pixelSize: 18
       font.weight: 700
       color: "#111827"
     }
 
     Text {
       id: appSubtitle
-      x: 152
-      y: 50
+      x: 200
+      y: 49
       width: 500
       height: 20
       text: "production · eu-west-1"
-      font.pixelSize: 9
+      font.pixelSize: 12
       font.weight: 400
       color: "#6B7280"
     }
@@ -109,7 +109,7 @@ Window {
         width: 200
         height: 16
         text: "ENVIRONMENTS"
-        font.pixelSize: 8
+        font.pixelSize: 11
         font.weight: 700
         color: "#9CA3AF"
       }
@@ -147,7 +147,7 @@ Window {
         width: 400
         height: 24
         text: "Runs"
-        font.pixelSize: 12
+        font.pixelSize: 14
         font.weight: 700
         color: "#111827"
       }
@@ -160,7 +160,7 @@ Window {
         width: 270
         height: 18
         text: ""
-        font.pixelSize: 9
+        font.pixelSize: 12
         font.weight: 400
         color: "#6B7280"
         horizontalAlignment: "right"
@@ -199,7 +199,7 @@ Window {
         width: 240
         height: 20
         text: "SELECTED RUN"
-        font.pixelSize: 8
+        font.pixelSize: 11
         font.weight: 700
         color: "#9CA3AF"
       }
@@ -210,25 +210,25 @@ Window {
         width: 254
         height: 18
         text: "Click a row to inspect it."
-        font.pixelSize: 8
+        font.pixelSize: 11
         font.weight: 400
         color: "#9CA3AF"
       }
 
-      Text { x: 18; y: 66; width: 70; height: 14; text: "Service"; font.pixelSize: 8; color: "#9CA3AF" }
-      Text { id: inspService; x: 18; y: 82; width: 254; height: 20; text: "—"; font.pixelSize: 10; font.weight: 600; color: "#111827" }
+      Text { x: 18; y: 66; width: 70; height: 14; text: "Service"; font.pixelSize: 11; color: "#9CA3AF" }
+      Text { id: inspService; x: 18; y: 82; width: 254; height: 20; text: "—"; font.pixelSize: 13; font.weight: 600; color: "#111827" }
 
-      Text { x: 18; y: 118; width: 70; height: 14; text: "Status"; font.pixelSize: 8; color: "#9CA3AF" }
-      Text { id: inspStatus; x: 18; y: 134; width: 254; height: 20; text: "—"; font.pixelSize: 10; font.weight: 600; color: "#111827" }
+      Text { x: 18; y: 118; width: 70; height: 14; text: "Status"; font.pixelSize: 11; color: "#9CA3AF" }
+      Text { id: inspStatus; x: 18; y: 134; width: 254; height: 20; text: "—"; font.pixelSize: 13; font.weight: 600; color: "#111827" }
 
-      Text { x: 18; y: 170; width: 70; height: 14; text: "Duration"; font.pixelSize: 8; color: "#9CA3AF" }
-      Text { id: inspDuration; x: 18; y: 186; width: 254; height: 20; text: "—"; font.pixelSize: 10; font.weight: 400; color: "#374151" }
+      Text { x: 18; y: 170; width: 70; height: 14; text: "Duration"; font.pixelSize: 11; color: "#9CA3AF" }
+      Text { id: inspDuration; x: 18; y: 186; width: 254; height: 20; text: "—"; font.pixelSize: 13; font.weight: 400; color: "#374151" }
 
-      Text { x: 18; y: 222; width: 70; height: 14; text: "Started"; font.pixelSize: 8; color: "#9CA3AF" }
-      Text { id: inspStarted; x: 18; y: 238; width: 254; height: 20; text: "—"; font.pixelSize: 10; font.weight: 400; color: "#374151" }
+      Text { x: 18; y: 222; width: 70; height: 14; text: "Started"; font.pixelSize: 11; color: "#9CA3AF" }
+      Text { id: inspStarted; x: 18; y: 238; width: 254; height: 20; text: "—"; font.pixelSize: 13; font.weight: 400; color: "#374151" }
 
-      Text { x: 18; y: 274; width: 70; height: 14; text: "Owner"; font.pixelSize: 8; color: "#9CA3AF" }
-      Text { id: inspOwner; x: 18; y: 290; width: 254; height: 20; text: "—"; font.pixelSize: 10; font.weight: 400; color: "#374151" }
+      Text { x: 18; y: 274; width: 70; height: 14; text: "Owner"; font.pixelSize: 11; color: "#9CA3AF" }
+      Text { id: inspOwner; x: 18; y: 290; width: 254; height: 20; text: "—"; font.pixelSize: 13; font.weight: 400; color: "#374151" }
 
       Rectangle {
         x: 18
@@ -245,7 +245,7 @@ Window {
         width: 254
         height: 60
         text: "The pane reads the table's own row, so a sort never desynchronises the detail."
-        font.pixelSize: 8
+        font.pixelSize: 11
         font.weight: 400
         color: "#9CA3AF"
         wrapMode: "wordWrap"
@@ -261,7 +261,7 @@ Window {
       anchors.bottom: parent.bottom
       anchors.leftMargin: 250
       anchors.bottomMargin: 30
-      height: 70
+      height: 82
       color: "#0F172A"
 
       Text {
@@ -270,14 +270,14 @@ Window {
         width: 160
         height: 14
         text: "ACTIVITY"
-        font.pixelSize: 8
+        font.pixelSize: 11
         font.weight: 700
         color: "#64748B"
       }
 
-      Text { id: log0; x: 18; y: 26; width: 990; height: 12; text: ""; font.pixelSize: 8; font.weight: 400; color: "#94A3B8" }
-      Text { id: log1; x: 18; y: 38; width: 990; height: 12; text: ""; font.pixelSize: 8; font.weight: 400; color: "#94A3B8" }
-      Text { id: log2; x: 18; y: 50; width: 990; height: 12; text: ""; font.pixelSize: 8; font.weight: 400; color: "#94A3B8" }
+      Text { id: log0; x: 18; y: 26; width: 990; height: 12; text: ""; font.pixelSize: 11; font.weight: 400; color: "#94A3B8" }
+      Text { id: log1; x: 18; y: 38; width: 990; height: 12; text: ""; font.pixelSize: 11; font.weight: 400; color: "#94A3B8" }
+      Text { id: log2; x: 18; y: 50; width: 990; height: 12; text: ""; font.pixelSize: 11; font.weight: 400; color: "#94A3B8" }
     }
 
     // ── Status bar ───────────────────────────────────────────────────

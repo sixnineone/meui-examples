@@ -6,9 +6,9 @@ import (
 	"math"
 	"testing"
 
+	mobilegles "github.com/sixnineone/meui-sdl"
 	"github.com/sixnineone/meui/graphics"
 	"github.com/sixnineone/meui/widgets"
-	mobilegles "github.com/sixnineone/meui-render-gl"
 )
 
 const wheelQML = `
