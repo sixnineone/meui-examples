@@ -213,7 +213,7 @@ func (a *admin) rebuild() {
 			!strings.Contains(strings.ToLower(m.email), query) {
 			continue
 		}
-		rows = append(rows, widgets.DataRow{Cells: []widgets.DataCell{
+		rows = append(rows, widgets.DataRow{Key: m.email, Cells: []widgets.DataCell{
 			{Text: m.name},
 			{Text: m.email},
 			{Text: m.role},

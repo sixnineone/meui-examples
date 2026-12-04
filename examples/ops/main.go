@@ -258,7 +258,7 @@ func (c *console) rebuild() {
 		if c.filter != "" && r.service != c.filter && r.env != c.filter {
 			continue
 		}
-		rows = append(rows, widgets.DataRow{Cells: []widgets.DataCell{
+		rows = append(rows, widgets.DataRow{Key: r.env + "|" + r.service + "|" + r.started, Cells: []widgets.DataCell{
 			{Text: r.service},
 			{Text: r.status, Color: statusInk[r.status]},
 			{Text: r.duration},
