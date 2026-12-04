@@ -197,6 +197,12 @@ func wire(scene *view.Scene) *admin {
 
 // rebuild projects the filtered member list into the table.
 func (a *admin) rebuild() {
+	selectedEmail := ""
+	if a.table.SelectedRow >= 0 && a.table.SelectedRow < len(a.table.Rows) {
+		if c := a.table.Cell(a.table.SelectedRow, 1); c != nil {
+			selectedEmail = c.Text
+		}
+	}
 	query := strings.ToLower(strings.TrimSpace(a.search.Text))
 	rows := make([]widgets.DataRow, 0, len(a.all))
 	for _, m := range a.all {
@@ -216,6 +222,20 @@ func (a *admin) rebuild() {
 		}})
 	}
 	a.table.SetRows(rows)
+	restored := false
+	if selectedEmail != "" {
+		for i := range rows {
+			if c := a.table.Cell(i, 1); c != nil && c.Text == selectedEmail {
+				a.table.SelectedRow = i
+				a.inspect(i)
+				restored = true
+				break
+			}
+		}
+	}
+	if !restored {
+		a.inspect(-1)
+	}
 	a.status.SetSections([]string{
 		"connected",
 		fmt.Sprintf("%d shown", len(rows)),

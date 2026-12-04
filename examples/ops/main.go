@@ -244,6 +244,15 @@ func (c *console) buildMenu() {
 // rebuild projects the model into the table under the current filter and refreshes the
 // count. One place builds rows, so a filtered view and a fresh run cannot disagree.
 func (c *console) rebuild() {
+	selected := [5]string{}
+	hadSelection := c.table.SelectedRow >= 0 && c.table.SelectedRow < len(c.table.Rows)
+	if hadSelection {
+		for i := range selected {
+			if cell := c.table.Cell(c.table.SelectedRow, i); cell != nil {
+				selected[i] = cell.Text
+			}
+		}
+	}
 	rows := make([]widgets.DataRow, 0, len(c.all))
 	for _, r := range c.all {
 		if c.filter != "" && r.service != c.filter && r.env != c.filter {
@@ -258,6 +267,27 @@ func (c *console) rebuild() {
 		}})
 	}
 	c.table.SetRows(rows)
+	restored := false
+	if hadSelection {
+		for i := range rows {
+			match := true
+			for j := range selected {
+				if j >= len(rows[i].Cells) || rows[i].Cells[j].Text != selected[j] {
+					match = false
+					break
+				}
+			}
+			if match {
+				c.table.SelectedRow = i
+				c.inspect(i)
+				restored = true
+				break
+			}
+		}
+	}
+	if !restored {
+		c.inspect(-1)
+	}
 	if c.count != nil {
 		c.count.SetText(fmt.Sprintf("%d of %d runs", len(rows), len(c.all)))
 	}

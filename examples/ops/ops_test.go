@@ -56,6 +56,7 @@ func TestAFilterProjectsTheModelIntoTheTable(t *testing.T) {
 
 func TestTheInspectorReadsTheTablesOwnRow(t *testing.T) {
 	c := loadOps(t)
+	c.table.SelectedRow = 2
 	c.table.OnCellSelected(2, 0)
 	if got, want := c.inspService.Text, "billing"; got != want {
 		t.Fatalf("inspector service = %q, want %q", got, want)
@@ -104,3 +105,22 @@ func TestANewRunIsQueuedThenCompletes(t *testing.T) {
 }
 
 var _ = widgets.NewLabel // the package's tests use the widgets types through the console
+
+func TestFilterPreservesTheSelectedRun(t *testing.T) {
+	c := loadOps(t)
+	c.table.SelectedRow = 2
+	c.table.OnCellSelected(2, 0)
+	if c.inspService.Text != "billing" {
+		t.Fatalf("setup inspector = %q", c.inspService.Text)
+	}
+	c.filter = "billing"
+	c.rebuild()
+	if c.table.SelectedRow < 0 || c.inspService.Text != "billing" {
+		t.Fatalf("selected row=%d inspector=%q", c.table.SelectedRow, c.inspService.Text)
+	}
+	c.filter = "search"
+	c.rebuild()
+	if c.table.SelectedRow != -1 || c.inspService.Text != "—" {
+		t.Fatalf("filtering away selection left row=%d inspector=%q", c.table.SelectedRow, c.inspService.Text)
+	}
+}

@@ -136,3 +136,23 @@ func TestLayoutFillsTheWindowWidth(t *testing.T) {
 		t.Fatalf("status bar width at 1024 = %v", got)
 	}
 }
+
+func TestFilterPreservesTheSelectedMember(t *testing.T) {
+	a := loadAdmin(t)
+	a.table.SelectedRow = 1 // Mira Chen
+	a.inspect(1)
+	a.search.SetText("mira")
+	a.rebuild()
+	if a.table.SelectedRow != 0 {
+		t.Fatalf("selected row = %d, want 0 after filtering to Mira", a.table.SelectedRow)
+	}
+	if a.detail.Text != "Mira Chen" {
+		t.Fatalf("detail = %q, want Mira Chen", a.detail.Text)
+	}
+
+	a.search.SetText("ben")
+	a.rebuild()
+	if a.table.SelectedRow != -1 || a.detail.Text != "Select a member." {
+		t.Fatalf("filtering away selection left row=%d detail=%q", a.table.SelectedRow, a.detail.Text)
+	}
+}
