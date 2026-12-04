@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/sixnineone/meui"
+	"github.com/sixnineone/meui/widgets"
 )
 
 type stateWidget struct {
@@ -31,5 +32,22 @@ func TestSnapshotRestoreState(t *testing.T) {
 	restoreState(root, states)
 	if w.value != 42 {
 		t.Fatalf("value = %d, want 42", w.value)
+	}
+}
+
+func TestSnapshotRestoresTextField(t *testing.T) {
+	oldRoot := meui.NewWindow()
+	tf := widgets.NewTextField()
+	tf.Text = "preserved"
+	tf.CursorPos = 4
+	oldRoot.AddChild(tf)
+	states := snapshotState(oldRoot)
+
+	newRoot := meui.NewWindow()
+	tf2 := widgets.NewTextField()
+	newRoot.AddChild(tf2)
+	restoreState(newRoot, states)
+	if tf2.Text != "preserved" || tf2.CursorPos != 4 {
+		t.Fatalf("restored %q/%d", tf2.Text, tf2.CursorPos)
 	}
 }
