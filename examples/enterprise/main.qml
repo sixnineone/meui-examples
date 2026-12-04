@@ -2147,7 +2147,7 @@ Window {
           id: lstViewThemSelect
           Layout.fillWidth: true
           Layout.fillHeight: true
-          model: ["Loading..."]
+          model: ["Select a component to inspect"]
         }
       }
     }
