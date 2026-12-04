@@ -255,6 +255,7 @@ Window {
 
     // ── Log strip ────────────────────────────────────────────────────
     Rectangle {
+      id: logStrip
       anchors.left: parent.left
       anchors.right: parent.right
       anchors.bottom: parent.bottom
@@ -262,22 +263,22 @@ Window {
       anchors.bottomMargin: 30
       height: 70
       color: "#0F172A"
-    }
 
-    Text {
-      x: 268
-      y: 708
-      width: 160
-      height: 14
-      text: "ACTIVITY"
-      font.pixelSize: 8
-      font.weight: 700
-      color: "#64748B"
-    }
+      Text {
+        x: 18
+        y: 8
+        width: 160
+        height: 14
+        text: "ACTIVITY"
+        font.pixelSize: 8
+        font.weight: 700
+        color: "#64748B"
+      }
 
-    Text { id: log0; x: 268; y: 726; width: 990; height: 12; text: ""; font.pixelSize: 8; font.weight: 400; color: "#94A3B8" }
-    Text { id: log1; x: 268; y: 738; width: 990; height: 12; text: ""; font.pixelSize: 8; font.weight: 400; color: "#94A3B8" }
-    Text { id: log2; x: 268; y: 750; width: 990; height: 12; text: ""; font.pixelSize: 8; font.weight: 400; color: "#94A3B8" }
+      Text { id: log0; x: 18; y: 26; width: 990; height: 12; text: ""; font.pixelSize: 8; font.weight: 400; color: "#94A3B8" }
+      Text { id: log1; x: 18; y: 38; width: 990; height: 12; text: ""; font.pixelSize: 8; font.weight: 400; color: "#94A3B8" }
+      Text { id: log2; x: 18; y: 50; width: 990; height: 12; text: ""; font.pixelSize: 8; font.weight: 400; color: "#94A3B8" }
+    }
 
     // ── Status bar ───────────────────────────────────────────────────
     StatusBar {
