@@ -59,7 +59,7 @@ func main() {
 	width := flag.Int("w", 1280, "logical width")
 	height := flag.Int("h", 900, "logical height")
 	preset := flag.String("preset", "web-light", "theme preset before parsing")
-	backend := flag.String("backend", "software", "software or gl")
+	backend := flag.String("backend", "software", "software, gl or sdlgpu")
 	jsonPath := flag.String("json", "", "write JSON result to this path")
 	baselinePath := flag.String("baseline", "", "compare against an earlier JSON report")
 	maxRegression := flag.Float64("max-regression", 5, "fail when p50/p95 regress more than this percent")
@@ -102,8 +102,14 @@ func main() {
 				os.Exit(2)
 			}
 			r, err = benchGL(path, *width, *height, *preset, *frames, *warmup, buildVersion)
+		case "sdlgpu":
+			if len(scenes) != 1 {
+				fmt.Fprintln(os.Stderr, "bench: -backend sdlgpu supports one scene per process")
+				os.Exit(2)
+			}
+			r, err = benchSDLGPU(path, *width, *height, *preset, *frames, *warmup, buildVersion)
 		default:
-			fmt.Fprintf(os.Stderr, "bench: unknown backend %q (software or gl)\n", *backend)
+			fmt.Fprintf(os.Stderr, "bench: unknown backend %q (software, gl or sdlgpu)\n", *backend)
 			os.Exit(2)
 		}
 		if err != nil {

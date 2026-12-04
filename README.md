@@ -38,8 +38,14 @@ go run ./cmd/tools/bench -scene examples/parity/parity.qml \
   -baseline baseline.json -max-regression 5
 ```
 
-GL mode needs a window/GL context and measures the toolkit paint section inside
-the SDL/GL frame, not swap time. The Flutter Impeller/Skia baseline remains
+`-backend sdlgpu` measures a full clear + paint + present frame through SDL GPU
+(Vulkan/Metal/D3D12). It needs a GPU window and includes texture upload and
+presentation, so its numbers are not paint-only like GL.
+
+```sh
+go run ./cmd/tools/bench -backend sdlgpu \
+  -scene examples/parity/parity.qml -frames 60
+``` The Flutter Impeller/Skia baseline remains
 tracked in [`docs/parity-tasks.md`](https://github.com/sixnineone/meui/blob/main/docs/parity-tasks.md).
 
 ## QML preview hot reload
