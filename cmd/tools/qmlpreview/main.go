@@ -1,9 +1,10 @@
 // Command qmlpreview runs a QML scene in a real SDL3 window and reloads it
 // when the scene or its resources change on disk.
 //
-// It is the QML/asset half of the hot-reload story: Go behaviour registered by
-// the application is not preserved, because a preview has no application code.
-// Use it for design iteration; preserving Go state is DEV-2.
+// It is the QML/asset half of the hot-reload story: widget state (text, selection,
+// scroll, selected tab) is restored across reloads, but Go behaviour registered by
+// the application is not preserved. Use it for design iteration; preserving Go
+// closures/code is DEV-2.
 package main
 
 import (
@@ -48,6 +49,7 @@ func main() {
 	wnd.SetContentRect(graphics.NewRect(0, 0, float32(*width), float32(*height)))
 	install(wnd, root)
 	wnd.Show()
+	currentRoot := root
 
 	go watch(path, *interval, func() {
 		next, err := view.Load(path, *preset, *width, *height)
@@ -61,7 +63,10 @@ func main() {
 			return
 		}
 		wnd.PostTask(func() {
+			states := snapshotState(currentRoot)
 			install(wnd, nr)
+			restoreState(nr, states)
+			currentRoot = nr
 			wnd.ValidateLayout()
 			log.Printf("[qmlpreview] reloaded %s", path)
 		})
