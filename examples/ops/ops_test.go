@@ -6,6 +6,7 @@ package main
 import (
 	"testing"
 
+	"github.com/sixnineone/meui"
 	"github.com/sixnineone/meui/view"
 	"github.com/sixnineone/meui/widgets"
 )
@@ -122,5 +123,29 @@ func TestFilterPreservesTheSelectedRun(t *testing.T) {
 	c.rebuild()
 	if c.table.SelectedRow != -1 || c.inspService.Text != "—" {
 		t.Fatalf("filtering away selection left row=%d inspector=%q", c.table.SelectedRow, c.inspService.Text)
+	}
+}
+
+func TestLayoutFillsTheWindowWidth(t *testing.T) {
+	load := func(w, h int) (*console, *view.Scene) {
+		scene, err := view.Load("ops.qml", "meui-light", w, h)
+		if err != nil {
+			t.Fatal(err)
+		}
+		c := wire(scene, false)
+		if root, ok := scene.Root.(*meui.Window); ok {
+			root.ValidateLayout()
+		}
+		return c, scene
+	}
+	_, narrowScene := load(1024, 768)
+	_, wideScene := load(1440, 900)
+	nw := narrowScene.Get("runsTable").FrameRect().Width
+	ww := wideScene.Get("runsTable").FrameRect().Width
+	if nw <= 0 || ww <= 0 || ww <= nw {
+		t.Fatalf("runs table widths = %v -> %v", nw, ww)
+	}
+	if got := narrowScene.Get("statusBar").FrameRect().Width; got < 1020 {
+		t.Fatalf("status bar width at 1024 = %v", got)
 	}
 }
