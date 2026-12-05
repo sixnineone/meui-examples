@@ -134,6 +134,7 @@ func wire(scene *view.Scene, moduleRoot string) {
 	content.SetLayout(&launcherCards{cards: cards})
 	sp := widgets.NewScrollPane()
 	sp.SetFrameless(true)
+	sp.SetHitTestContent(true)
 	sp.SetContent(content)
 	sp.SetContentSize(836, float32(len(examples)*72))
 	sp.SetFrameRect(graphics.NewRect(0, 0, 836, 874))
