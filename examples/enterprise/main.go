@@ -274,6 +274,13 @@ func main() {
 
 	widget := result.Widget
 	registry := result.Widgets
+	if v := os.Getenv("MEUI_START_MAIN_TAB"); v != "" {
+		if idx, err := strconv.Atoi(v); err == nil {
+			if tp, ok := registry.Get("tabPanel").(*widgets.TabPanel); ok && idx >= 0 && idx < tp.TabCount() {
+				tp.SetActiveTab(idx)
+			}
+		}
+	}
 	if v := os.Getenv("MEUI_START_TAB"); v != "" {
 		if idx, err := strconv.Atoi(v); err == nil {
 			if tp, ok := registry.Get("tabDemoContainer").(*widgets.TabPanel); ok && idx >= 0 && idx < tp.TabCount() {
