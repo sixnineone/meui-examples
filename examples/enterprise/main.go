@@ -317,6 +317,12 @@ func main() {
 		MdRedo     *widgets.Button         `qml:"mdRedo"`
 		MdFind     *widgets.Button         `qml:"mdFind"`
 		MdReplace  *widgets.Button         `qml:"mdReplace"`
+		MdBold     *widgets.Button         `qml:"mdBold"`
+		MdItalic   *widgets.Button         `qml:"mdItalic"`
+		MdCodeBtn  *widgets.Button         `qml:"mdCodeBtn"`
+		MdLinkBtn  *widgets.Button         `qml:"mdLinkBtn"`
+		MdHeading  *widgets.Button         `qml:"mdHeading"`
+		MdList     *widgets.Button         `qml:"mdList"`
 		MdStatus   *widgets.Label          `qml:"mdStatus"`
 
 		// The field widgets on the Calendar & Color tab, with the labels their
@@ -1102,7 +1108,7 @@ func main() {
 					state = "read-only"
 				}
 				if model.MdStatus != nil {
-					model.MdStatus.SetText(state + " · " + mode)
+					model.MdStatus.SetText(state + " · " + mode + " · " + strconv.Itoa(ed.WordCount()) + " words")
 				}
 			}
 			if model.MdSplit != nil {
@@ -1156,6 +1162,24 @@ func main() {
 						ed.Source().OpenFind(true)
 					}
 				}
+			}
+			if model.MdBold != nil {
+				model.MdBold.OnClicked = func() { ed.Bold() }
+			}
+			if model.MdItalic != nil {
+				model.MdItalic.OnClicked = func() { ed.Italic() }
+			}
+			if model.MdCodeBtn != nil {
+				model.MdCodeBtn.OnClicked = func() { ed.CodeSpan() }
+			}
+			if model.MdLinkBtn != nil {
+				model.MdLinkBtn.OnClicked = func() { ed.Link("https://example.com") }
+			}
+			if model.MdHeading != nil {
+				model.MdHeading.OnClicked = func() { ed.Heading(2) }
+			}
+			if model.MdList != nil {
+				model.MdList.OnClicked = func() { ed.BulletList() }
 			}
 			if model.MdReadOnly != nil {
 				model.MdReadOnly.OnClicked = func() {

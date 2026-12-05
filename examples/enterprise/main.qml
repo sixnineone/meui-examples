@@ -1684,6 +1684,15 @@ Window {
               Button { id: mdReplace;     text: "Replace";      width: 90;  height: 26 }
               Label { id: mdStatus; text: "editable \u00b7 split"; color: "secondary" }
             }
+            HStack {
+              spacing: 8
+              Button { id: mdBold;    text: "B";       width: 36; height: 24 }
+              Button { id: mdItalic;  text: "I";       width: 36; height: 24 }
+              Button { id: mdCodeBtn; text: "</>";     width: 48; height: 24 }
+              Button { id: mdLinkBtn; text: "Link";    width: 54; height: 24 }
+              Button { id: mdHeading; text: "H2";      width: 44; height: 24 }
+              Button { id: mdList;    text: "List";    width: 54; height: 24 }
+            }
 
             MarkdownEditor {
               id: mdEditor
