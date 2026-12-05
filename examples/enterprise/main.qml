@@ -527,7 +527,7 @@ Window {
               spacing: 12
               ProgressBar { value: 60; width: 200; height: 16 }
               ProgressBar { value: 30; width: 200; height: 16 }
-              ProgressBar { indeterminate: true; width: 100; height: 16 }
+              ProgressBar { indeterminate: false; width: 100; height: 16 }
               CheckBox { text: "indeterminate" }
             }
 
