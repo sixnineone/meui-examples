@@ -129,14 +129,42 @@ func main() {
 		// size — the theme fallback chain lands on Roboto at
 		// (size-4) = 6px, which renders muddy. A real UI font at a
 		// real size is the foundation of text sharpness.
-		if ff, err := graphics.LoadFontFace("fonts/InterDisplay-Regular.otf"); err == nil {
-			initialTheme.BaseFont = ff.Font(12)
-			log.Printf("Base font: Inter Display 12")
+		// Resolve relative to the QML directory as well as the module root:
+		// the README launches this app from the module root, where a bare
+		// "fonts/..." never resolves. The fallback must still be a real face
+		// at a real UI size; inheriting the system fallback gave 6px text.
+		fontCandidates := []string{
+			filepath.Join(filepath.Dir(qmlPath), "fonts", "InterDisplay-Regular.otf"),
+			"fonts/InterDisplay-Regular.otf",
+			"examples/enterprise/fonts/InterDisplay-Regular.otf",
 		}
-		initialTheme.FontSizeSmall = theme.DefaultTheme.FontSizeSmall
-		initialTheme.FontSizeMedium = theme.DefaultTheme.FontSizeMedium
-		initialTheme.FontSizeLarge = theme.DefaultTheme.FontSizeLarge
-		initialTheme.FontSizeTitle = theme.DefaultTheme.FontSizeTitle
+		baseSet := false
+		for _, fp := range fontCandidates {
+			if ff, err := graphics.LoadFontFace(fp); err == nil {
+				initialTheme.BaseFont = ff.Font(11)
+				log.Printf("Base font: %s 11", fp)
+				baseSet = true
+				break
+			}
+		}
+		if !baseSet {
+			face := graphics.MatchFontFace("Roboto", weight.Light, spacing.Standard, slant.Upright)
+			if face == nil {
+				face = graphics.MatchFontFace("Inter", weight.Light, spacing.Standard, slant.Upright)
+			}
+			if face != nil {
+				initialTheme.BaseFont = face.Font(11)
+				log.Printf("Base font: resolved fallback 11")
+			}
+		}
+		// Desktop production sizing: the imported demo was built around 8px
+		// labels, which is below the body size used by the trading surfaces.
+		// Keep the role sizes on an 11/12/14/18 desktop scale instead of
+		// inheriting the compact 8/10/12/14 mobile-oriented defaults.
+		initialTheme.FontSizeSmall = 11
+		initialTheme.FontSizeMedium = 12
+		initialTheme.FontSizeLarge = 14
+		initialTheme.FontSizeTitle = 18
 		initialTheme.FontWeightNormal = theme.DefaultTheme.FontWeightNormal
 		initialTheme.FontWeightBold = theme.DefaultTheme.FontWeightBold
 		initialTheme.LineHeight = theme.DefaultTheme.LineHeight

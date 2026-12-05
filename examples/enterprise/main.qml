@@ -1,7 +1,7 @@
 Window {
   id: root
-  width: 1100
-  height: 750
+  width: 1280
+  height: 800
   color: "red"
 
   VStack {
@@ -134,7 +134,7 @@ Window {
               spacing: 12
               Layout.fillWidth: true
 
-              Label { text: "JLabel:"; width: 140; color: "secondary" }
+              Label { text: "JLabel:"; width: 170; color: "secondary" }
               Label { text: "Enabled" }
               Label { text: "Disabled"; enabled: false; color: "disabled" }
             }
@@ -144,7 +144,7 @@ Window {
               spacing: 12
               Layout.fillWidth: true
 
-              Label { text: "JRichLabel:"; width: 140; color: "secondary" }
+              Label { text: "JRichLabel:"; width: 170; color: "secondary" }
               Label { text: "<b>Bold</b>, <i>italic</i>, <u>underline</u>"; richText: true }
               Label {
                 text: "<span style=\"color:#FF8800\">Orange</span> and <span style=\"color:#44BBFF\">blue</span>"
@@ -162,7 +162,7 @@ Window {
               spacing: 12
               Layout.fillWidth: true
 
-              Label { text: "JButton:"; width: 140; color: "secondary" }
+              Label { text: "JButton:"; width: 170; color: "secondary" }
               Button { text: "Enabled"; width: 70; height: 20 }
               Button { text: "Disabled"; width: 70; height: 20; enabled: false }
               Button { text: "Square"; width: 70; height: 20 }
@@ -178,7 +178,7 @@ Window {
               spacing: 12
               Layout.fillWidth: true
 
-              Label { text: "JCheckBox:"; width: 140; color: "secondary" }
+              Label { text: "JCheckBox:"; width: 170; color: "secondary" }
               CheckBox { text: "Enabled"; height: 20 }
               CheckBox { text: "Disabled"; enabled: false; height: 20 }
               CheckBox { text: "Selected"; checked: true; height: 20 }
@@ -190,7 +190,7 @@ Window {
               spacing: 12
               Layout.fillWidth: true
 
-              Label { text: "JRadioButton:"; width: 140; color: "secondary" }
+              Label { text: "JRadioButton:"; width: 170; color: "secondary" }
               RadioButton { text: "Enabled" }
               RadioButton { text: "Disabled"; enabled: false }
               RadioButton { text: "Selected"; checked: true }
@@ -202,7 +202,7 @@ Window {
               spacing: 12
               Layout.fillWidth: true
 
-              Label { text: "JComboBox:"; width: 140; color: "secondary" }
+              Label { text: "JComboBox:"; width: 170; color: "secondary" }
               ComboBox {
                 id: combo3
                 width: 200
@@ -233,7 +233,7 @@ Window {
               spacing: 12
               Layout.fillWidth: true
 
-              Label { text: "JSpinner:"; width: 140; color: "secondary" }
+              Label { text: "JSpinner:"; width: 170; color: "secondary" }
               SpinBox { value: 0; width: 120; height: 20; stepSize: 3 }
               SpinBox { value: 0; width: 120; height: 20; stepSize: 5 }
             }
@@ -243,7 +243,7 @@ Window {
               spacing: 12
               Layout.fillWidth: true
 
-              Label { text: "JTextField:"; width: 140; color: "secondary" }
+              Label { text: "JTextField:"; width: 170; color: "secondary" }
               TextField { placeholderText: "Editable"; width: 120; height: 22 }
               TextField { placeholderText: "Disabled"; width: 120; height: 22; enabled: false }
               TextField { placeholderText: "Not editable"; width: 120; height: 22 }
@@ -261,7 +261,7 @@ Window {
               spacing: 12
               Layout.fillWidth: true
 
-              Label { text: "JFormattedTextField:"; width: 140; color: "secondary" }
+              Label { text: "JFormattedTextField:"; width: 170; color: "secondary" }
               TextField { placeholderText: "Editable"; width: 120; height: 22 }
               TextField { placeholderText: "Disabled"; width: 120; height: 22; enabled: false }
               TextField { placeholderText: "Not editable"; width: 120; height: 22 }
@@ -279,7 +279,7 @@ Window {
               spacing: 12
               Layout.fillWidth: true
 
-              Label { text: "JPasswordField:"; width: 140; color: "secondary" }
+              Label { text: "JPasswordField:"; width: 170; color: "secondary" }
               TextField { text: "password"; width: 120; height: 22; echoChar: "•" }
               TextField {
                 text: "password"
@@ -304,12 +304,13 @@ Window {
               spacing: 12
               Layout.fillWidth: true
 
-              Label { text: "JTextArea:"; width: 140; color: "secondary" }
+              Label { text: "JTextArea:"; width: 170; color: "secondary" }
 
               TextArea {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 lineNumbers: true
+                height: 230
                 text: "Line 1: This is a JTextArea with scroll pane.\nLine 2: It supports multi-line text.\nLine 3: Scroll to see more content.\nLine 4: Fourth line of text.\nLine 5: Fifth line.\nLine 6: Sixth line.\nLine 7: Seventh line.\nLine 8: Eighth line.\nLine 9: Ninth line.\nLine 10: Tenth line! "
                 Layout.fillWidth: true
                 height: 200
@@ -321,7 +322,7 @@ Window {
               spacing: 12
               Layout.fillWidth: true
 
-              Label { text: "JEditorPane:"; width: 140; color: "secondary" }
+              Label { text: "JEditorPane:"; width: 170; color: "secondary" }
               TextArea { text: "Editable"; width: 120; height: 40 }
               TextArea { text: "Disabled"; width: 120; height: 40; enabled: false }
               TextArea { text: "Not editable"; width: 120; height: 40 }
@@ -334,7 +335,7 @@ Window {
               spacing: 12
               Layout.fillWidth: true
 
-              Label { text: "JTextPane:"; width: 140; color: "secondary" }
+              Label { text: "JTextPane:"; width: 170; color: "secondary" }
               TextArea { text: "Editable"; width: 120; height: 40 }
               TextArea { text: "Disabled"; width: 120; height: 40; enabled: false }
               TextArea { text: "Not editable"; width: 120; height: 40 }
@@ -350,7 +351,7 @@ Window {
               spacing: 12
               Layout.fillWidth: true
 
-              Label { text: "Error/warning/success:"; width: 140; color: "secondary" }
+              Label { text: "Error/warning/success:"; width: 170; color: "secondary" }
 
               TextField { text: "Error state"; width: 120; height: 22; validationState: "error" }
               TextField {
@@ -372,7 +373,7 @@ Window {
               spacing: 12
               Layout.fillWidth: true
 
-              Label { text: "Leading/trailing icons:"; width: 140; color: "secondary" }
+              Label { text: "Leading/trailing icons:"; width: 170; color: "secondary" }
               TextField { placeholderText: "Search"; width: 120; height: 22; leadingIcon: "search" }
               TextField { text: "text"; width: 120; height: 22; trailingIcon: "folder" }
               TextField {
@@ -389,7 +390,7 @@ Window {
               spacing: 12
               Layout.fillWidth: true
 
-              Label { text: "Leading/trailing comp.:"; width: 140; color: "secondary" }
+              Label { text: "Leading/trailing comp.:"; width: 170; color: "secondary" }
               TextField {
                 text: "Cc W"
                 width: 120
@@ -408,7 +409,7 @@ Window {
               spacing: 12
               Layout.fillWidth: true
 
-              Label { text: "Typography / Fonts:"; width: 140; color: "secondary" }
+              Label { text: "Typography / Fonts:"; width: 170; color: "secondary" }
               Label { text: "H00"; color: "text" }
               Label { text: "H0"; color: "text" }
               Label { text: "H1"; color: "text" }
