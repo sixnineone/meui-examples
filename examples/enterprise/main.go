@@ -274,6 +274,13 @@ func main() {
 
 	widget := result.Widget
 	registry := result.Widgets
+	if v := os.Getenv("MEUI_START_TAB"); v != "" {
+		if idx, err := strconv.Atoi(v); err == nil {
+			if tp, ok := registry.Get("tabDemoContainer").(*widgets.TabPanel); ok && idx >= 0 && idx < tp.TabCount() {
+				tp.SetActiveTab(idx)
+			}
+		}
+	}
 
 	// Inject widgets into model via qml:"id" struct tags
 	var model struct {
@@ -644,6 +651,10 @@ func main() {
 			wnd.SetContent(panel)
 		}
 		wnd.SetSink(win) // route SDL input into the meui event sink
+		// Raw sdl3.Start bypasses meui.App, so install the idle-frame gate
+		// here. Without it the demo redraws the whole 1280x800 scene every
+		// frame even when nothing changed, pinning a CPU core.
+		wnd.SetPaintState(win.NeedsPaint, win.MarkPainted)
 
 		frame := widgets.NewWindowFrame()
 		frame.SetOwnerRoot(win)
@@ -698,6 +709,7 @@ func main() {
 					if secondWin != nil {
 						wnd2.SetContent(secondWin.AsPanel())
 						wnd2.SetSink(secondWin)
+						wnd2.SetPaintState(secondWin.NeedsPaint, secondWin.MarkPainted)
 					}
 					if os.Getenv("MEUI_WINDOW_ROUNDING") == "1" {
 						wnd2.SetWindowRounded(theme.Shape().Window)
