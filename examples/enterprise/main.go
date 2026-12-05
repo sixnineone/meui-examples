@@ -141,8 +141,8 @@ func main() {
 		baseSet := false
 		for _, fp := range fontCandidates {
 			if ff, err := graphics.LoadFontFace(fp); err == nil {
-				initialTheme.BaseFont = ff.Font(10)
-				log.Printf("Base font: %s 10", fp)
+				initialTheme.BaseFont = ff.Font(9)
+				log.Printf("Base font: %s 9", fp)
 				baseSet = true
 				break
 			}
@@ -153,18 +153,18 @@ func main() {
 				face = graphics.MatchFontFace("Inter", weight.Light, spacing.Standard, slant.Upright)
 			}
 			if face != nil {
-				initialTheme.BaseFont = face.Font(10)
-				log.Printf("Base font: resolved fallback 10")
+				initialTheme.BaseFont = face.Font(9)
+				log.Printf("Base font: resolved fallback 9")
 			}
 		}
 		// Desktop production sizing: the imported demo was built around 8px
 		// labels, which is below the body size used by the trading surfaces.
-		// Keep the role sizes on a 10/10/12/14 desktop scale instead of
+		// Keep the role sizes on a 9/9/11/13 desktop scale instead of
 		// inheriting the compact 8/10/12/14 mobile-oriented defaults.
-		initialTheme.FontSizeSmall = 10
-		initialTheme.FontSizeMedium = 10
-		initialTheme.FontSizeLarge = 12
-		initialTheme.FontSizeTitle = 14
+		initialTheme.FontSizeSmall = 9
+		initialTheme.FontSizeMedium = 9
+		initialTheme.FontSizeLarge = 11
+		initialTheme.FontSizeTitle = 13
 		initialTheme.FontWeightNormal = theme.DefaultTheme.FontWeightNormal
 		initialTheme.FontWeightBold = theme.DefaultTheme.FontWeightBold
 		initialTheme.LineHeight = theme.DefaultTheme.LineHeight
