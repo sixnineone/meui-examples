@@ -115,16 +115,18 @@ func wire(scene *view.Scene, moduleRoot string) {
 		fmt.Fprintln(os.Stderr, "launcher: launcher.qml has no listHost panel")
 		return
 	}
+	var cards []*meui.Panel
 	for i, ex := range examples {
 		ex := ex
-		y := float32(i * 72)
 		card := buildCard(ex, func() {
 			launch(scene, moduleRoot, ex)
 		})
-		card.SetFrameRect(graphics.NewRect(0, y, 836, 64))
+		card.SetFrameRect(graphics.NewRect(0, float32(i*72), 836, 64))
 		card.SetTabIndex(i + 1)
 		host.AddChild(card)
+		cards = append(cards, card)
 	}
+	host.SetLayout(&launcherCards{cards: cards})
 	scene.SetText("status", fmt.Sprintf("%d examples. Click one — it opens its own window.", len(examples)))
 }
 
@@ -241,4 +243,35 @@ func moduleRoot() string {
 		}
 		dir = parent
 	}
+}
+
+// launcherCards lays the cards out in the host's current width, so resizing the
+// window does not leave the list clipped at its build-time size.
+type launcherCards struct{ cards []*meui.Panel }
+
+func (l *launcherCards) Layout(_ interface{}, inner graphics.Rect) {
+	for i, card := range l.cards {
+		card.SetFrameRect(graphics.NewRect(inner.X, inner.Y+float32(i*72), inner.Width, 64))
+		children := card.Children()
+		for j, child := range children {
+			if j == len(children)-1 {
+				if pill, ok := child.(*meui.Panel); ok {
+					pill.SetFrameRect(graphics.NewRect(inner.Width-136, 15, 112, 34))
+				}
+				continue
+			}
+			if label, ok := child.(*widgets.Label); ok {
+				r := label.FrameRect()
+				r.Width = maxf(180, inner.Width-220)
+				label.SetFrameRect(r)
+			}
+		}
+	}
+}
+
+func maxf(a, b float32) float32 {
+	if a > b {
+		return a
+	}
+	return b
 }
