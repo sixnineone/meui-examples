@@ -313,6 +313,10 @@ func main() {
 		MdSource   *widgets.Button         `qml:"mdModeSource"`
 		MdPreview  *widgets.Button         `qml:"mdModePreview"`
 		MdReadOnly *widgets.Button         `qml:"mdReadOnly"`
+		MdUndo     *widgets.Button         `qml:"mdUndo"`
+		MdRedo     *widgets.Button         `qml:"mdRedo"`
+		MdFind     *widgets.Button         `qml:"mdFind"`
+		MdReplace  *widgets.Button         `qml:"mdReplace"`
 		MdStatus   *widgets.Label          `qml:"mdStatus"`
 
 		// The field widgets on the Calendar & Color tab, with the labels their
@@ -1117,6 +1121,40 @@ func main() {
 				model.MdPreview.OnClicked = func() {
 					ed.SetMode(widgets.MarkdownPreviewOnly)
 					updateMdStatus()
+				}
+			}
+			if model.MdUndo != nil {
+				model.MdUndo.OnClicked = func() {
+					if model.MdEditor != nil {
+						if model.MdEditor.Source().Undo() {
+							model.MdEditor.Preview().SetText(model.MdEditor.Text())
+						}
+					}
+				}
+			}
+			if model.MdRedo != nil {
+				model.MdRedo.OnClicked = func() {
+					if model.MdEditor != nil {
+						if model.MdEditor.Source().Redo() {
+							model.MdEditor.Preview().SetText(model.MdEditor.Text())
+						}
+					}
+				}
+			}
+			if model.MdFind != nil {
+				model.MdFind.OnClicked = func() {
+					if model.MdEditor != nil {
+						win.SetFocusedChild(ed.Source())
+						ed.Source().OpenFind(false)
+					}
+				}
+			}
+			if model.MdReplace != nil {
+				model.MdReplace.OnClicked = func() {
+					if model.MdEditor != nil {
+						win.SetFocusedChild(ed.Source())
+						ed.Source().OpenFind(true)
+					}
 				}
 			}
 			if model.MdReadOnly != nil {

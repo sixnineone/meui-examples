@@ -1678,6 +1678,10 @@ Window {
               Button { id: mdModeSource;  text: "Source only";  width: 110; height: 26 }
               Button { id: mdModePreview; text: "Preview only"; width: 110; height: 26 }
               Button { id: mdReadOnly;    text: "Read-only";    width: 100; height: 26 }
+              Button { id: mdUndo;        text: "Undo";         width: 70;  height: 26 }
+              Button { id: mdRedo;        text: "Redo";         width: 70;  height: 26 }
+              Button { id: mdFind;        text: "Find";         width: 70;  height: 26 }
+              Button { id: mdReplace;     text: "Replace";      width: 90;  height: 26 }
               Label { id: mdStatus; text: "editable \u00b7 split"; color: "secondary" }
             }
 
