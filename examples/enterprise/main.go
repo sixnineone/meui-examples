@@ -925,53 +925,58 @@ func main() {
 				log.Printf("[DataTable] Cell clicked: row=%d col=%d text=%q", row, col, cell.Text)
 			}
 
-			// Simulate high-frequency updates
-			lastUpdate := time.Now()
-			platform.InvokeTask(func() {
-				ticker := time.NewTicker(100 * time.Millisecond)
-				go func() {
-					for range ticker.C {
-						now := time.Now()
-						if now.Sub(lastUpdate) < 50*time.Millisecond {
-							continue
-						}
-						lastUpdate = now
-						n := rand.Intn(5) + 1
-						updates := make([]widgets.CellUpdate, n)
-						seen := make(map[int]map[int]bool)
-						for j := 0; j < n; j++ {
-							ri := rand.Intn(len(rows))
-							ci := rand.Intn(5) + 1 // bid/ask/last/chg/vol
-							if seen[ri] == nil {
-								seen[ri] = make(map[int]bool)
-							}
-							if seen[ri][ci] {
-								j--
+			// Simulate high-frequency updates. This is a benchmark/demo
+			// stress path, not something an idle demo should run: at 10 Hz it
+			// repaints the whole 1280x800 scene and pins a core. Opt in with
+			// MEUI_DEMO_UPDATES=1 when testing update throughput.
+			if os.Getenv("MEUI_DEMO_UPDATES") == "1" {
+				lastUpdate := time.Now()
+				platform.InvokeTask(func() {
+					ticker := time.NewTicker(100 * time.Millisecond)
+					go func() {
+						for range ticker.C {
+							now := time.Now()
+							if now.Sub(lastUpdate) < 50*time.Millisecond {
 								continue
 							}
-							seen[ri][ci] = true
-							base := 100.0 + float64(ri%len(symbols))*50
-							var val string
-							switch ci {
-							case 1: // bid
-								val = fmt.Sprintf("%.2f", base+rand.Float64()*10)
-							case 2: // ask
-								val = fmt.Sprintf("%.2f", base+0.05+rand.Float64()*0.15)
-							case 3: // last
-								val = fmt.Sprintf("%.2f", base+rand.Float64()*10)
-							case 4: // chg
-								val = fmt.Sprintf("%+.2f%%", (rand.Float64()-0.5)*4)
-							case 5: // vol
-								val = fmt.Sprintf("%d", int64(100000+rand.Float64()*900000))
+							lastUpdate = now
+							n := rand.Intn(5) + 1
+							updates := make([]widgets.CellUpdate, n)
+							seen := make(map[int]map[int]bool)
+							for j := 0; j < n; j++ {
+								ri := rand.Intn(len(rows))
+								ci := rand.Intn(5) + 1 // bid/ask/last/chg/vol
+								if seen[ri] == nil {
+									seen[ri] = make(map[int]bool)
+								}
+								if seen[ri][ci] {
+									j--
+									continue
+								}
+								seen[ri][ci] = true
+								base := 100.0 + float64(ri%len(symbols))*50
+								var val string
+								switch ci {
+								case 1: // bid
+									val = fmt.Sprintf("%.2f", base+rand.Float64()*10)
+								case 2: // ask
+									val = fmt.Sprintf("%.2f", base+0.05+rand.Float64()*0.15)
+								case 3: // last
+									val = fmt.Sprintf("%.2f", base+rand.Float64()*10)
+								case 4: // chg
+									val = fmt.Sprintf("%+.2f%%", (rand.Float64()-0.5)*4)
+								case 5: // vol
+									val = fmt.Sprintf("%d", int64(100000+rand.Float64()*900000))
+								}
+								updates[j] = widgets.CellUpdate{Row: ri, Col: ci, Text: val}
 							}
-							updates[j] = widgets.CellUpdate{Row: ri, Col: ci, Text: val}
+							platform.InvokeTask(func() {
+								dt.UpdateCells(updates)
+							})
 						}
-						platform.InvokeTask(func() {
-							dt.UpdateCells(updates)
-						})
-					}
-				}()
-			})
+					}()
+				})
+			}
 		}
 
 		// ── TabPanel feature demo ──
