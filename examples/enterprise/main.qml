@@ -1605,6 +1605,7 @@ Window {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 showLineNumbers: true
+                wordWrap: true
                 fontSize: 20
               }
             }
