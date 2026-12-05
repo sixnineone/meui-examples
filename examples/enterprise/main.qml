@@ -1593,6 +1593,7 @@ Window {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 showLineNumbers: true
+                showMinimap: true
                 fontSize: 50
               }
             }
