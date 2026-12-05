@@ -122,6 +122,7 @@ func wire(scene *view.Scene, moduleRoot string) {
 			launch(scene, moduleRoot, ex)
 		})
 		card.SetFrameRect(graphics.NewRect(0, y, 836, 64))
+		card.SetTabIndex(i + 1)
 		host.AddChild(card)
 	}
 	scene.SetText("status", fmt.Sprintf("%d examples. Click one — it opens its own window.", len(examples)))
@@ -139,7 +140,7 @@ func buildCard(ex example, onClick func()) *meui.Panel {
 
 	title := widgets.NewLabel()
 	title.SetText(ex.Title)
-	title.SetFontSize(12)
+	title.SetFontSize(13)
 	title.SetFontBold(true)
 	title.SetColor(graphics.Color(0xFF0F1115))
 	title.SetFrameRect(graphics.NewRect(20, 9, 460, 22))
@@ -147,14 +148,14 @@ func buildCard(ex example, onClick func()) *meui.Panel {
 
 	blurb := widgets.NewLabel()
 	blurb.SetText(ex.Blurb)
-	blurb.SetFontSize(9)
+	blurb.SetFontSize(10)
 	blurb.SetColor(graphics.Color(0xFF4B5563))
 	blurb.SetFrameRect(graphics.NewRect(20, 30, 560, 18))
 	card.AddChild(blurb)
 
 	feature := widgets.NewLabel()
 	feature.SetText(ex.Feature)
-	feature.SetFontSize(8)
+	feature.SetFontSize(9)
 	feature.SetColor(graphics.Color(0xFF9CA3AF))
 	feature.SetFrameRect(graphics.NewRect(20, 46, 580, 16))
 	card.AddChild(feature)

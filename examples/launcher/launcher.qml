@@ -27,7 +27,7 @@ Window {
       y: 74
       width: 830
       height: 20
-      text: "Twelve examples: web pages, two Go builders, enterprise consoles, a phone demo and the imported QML kitchen sink. Each opens in its own process."
+      text: "Twelve examples: web pages, Go builders, consoles, a phone demo and the imported QML kitchen sink."
       font.pixelSize: 10
       font.weight: 400
       color: "#6B7280"
