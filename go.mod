@@ -3,7 +3,7 @@ module github.com/sixnineone/meui-examples
 go 1.25.0
 
 require (
-	github.com/sixnineone/meui v0.5.61
+	github.com/sixnineone/meui v0.5.62
 	github.com/sixnineone/meui-gl v0.5.20
 	github.com/sixnineone/meui-sdl v0.1.6
 )
@@ -22,6 +22,5 @@ require (
 	github.com/sixnineone/meui-render-gl v0.3.15
 	github.com/sixnineone/meui-render-sdlgpu v0.2.7
 	github.com/smacker/go-tree-sitter v0.0.0-20240827094217-dd81d9e9be82 // indirect
-	github.com/yuin/goldmark v1.7.8 // indirect
 	golang.org/x/image v0.41.0 // indirect
 )
