@@ -105,8 +105,10 @@ func main() {
 
 // running tracks child examples so a second click does not start the same one twice.
 var (
-	runningMu sync.Mutex
-	running   = map[string]bool{}
+	runningMu       sync.Mutex
+	running         = map[string]bool{}
+	launcherContent *meui.Panel
+	launcherScroll  *widgets.ScrollPane
 )
 
 func wire(scene *view.Scene, moduleRoot string) {
@@ -115,6 +117,9 @@ func wire(scene *view.Scene, moduleRoot string) {
 		fmt.Fprintln(os.Stderr, "launcher: launcher.qml has no listHost panel")
 		return
 	}
+	content := meui.NewPanel()
+	content.SetBackground(graphics.Color(0x00000000))
+	content.SetFrameRect(graphics.NewRect(0, 0, 836, float32(len(examples)*72)))
 	var cards []*meui.Panel
 	for i, ex := range examples {
 		ex := ex
@@ -123,10 +128,17 @@ func wire(scene *view.Scene, moduleRoot string) {
 		})
 		card.SetFrameRect(graphics.NewRect(0, float32(i*72), 836, 64))
 		card.SetTabIndex(i + 1)
-		host.AddChild(card)
+		content.AddChild(card)
 		cards = append(cards, card)
 	}
-	host.SetLayout(&launcherCards{cards: cards})
+	content.SetLayout(&launcherCards{cards: cards})
+	sp := widgets.NewScrollPane()
+	sp.SetFrameless(true)
+	sp.SetContent(content)
+	sp.SetContentSize(836, float32(len(examples)*72))
+	sp.SetFrameRect(graphics.NewRect(0, 0, 836, 874))
+	host.AddChild(sp)
+	launcherContent, launcherScroll = content, sp
 	scene.SetText("status", fmt.Sprintf("%d examples. Click one — it opens its own window.", len(examples)))
 }
 

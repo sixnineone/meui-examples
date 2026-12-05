@@ -63,7 +63,7 @@ Window {
       id: listHost
       x: 32
       y: 118
-      width: parent.width - 64
+      width: 836
       height: 874
       color: "#00000000"
     }
@@ -72,7 +72,7 @@ Window {
       id: status
       x: 32
       y: 1012
-      width: parent.width - 64
+      width: 760
       height: 20
       text: ""
       font.pixelSize: 9

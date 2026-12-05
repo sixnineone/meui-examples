@@ -323,6 +323,7 @@ func main() {
 		MdLinkBtn  *widgets.Button         `qml:"mdLinkBtn"`
 		MdHeading  *widgets.Button         `qml:"mdHeading"`
 		MdList     *widgets.Button         `qml:"mdList"`
+		MdOutline  *widgets.Button         `qml:"mdOutline"`
 		MdStatus   *widgets.Label          `qml:"mdStatus"`
 
 		// The field widgets on the Calendar & Color tab, with the labels their
@@ -1180,6 +1181,9 @@ func main() {
 			}
 			if model.MdList != nil {
 				model.MdList.OnClicked = func() { ed.BulletList() }
+			}
+			if model.MdOutline != nil {
+				model.MdOutline.OnClicked = func() { ed.SetOutlineVisible(!ed.OutlineVisible()) }
 			}
 			if model.MdReadOnly != nil {
 				model.MdReadOnly.OnClicked = func() {

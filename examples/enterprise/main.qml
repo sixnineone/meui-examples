@@ -1694,6 +1694,7 @@ Window {
               Button { id: mdLinkBtn; text: "Link";    width: 54; height: 24 }
               Button { id: mdHeading; text: "H2";      width: 44; height: 24 }
               Button { id: mdList;    text: "List";    width: 54; height: 24 }
+              Button { id: mdOutline; text: "Outline"; width: 72; height: 24 }
             }
 
             MarkdownEditor {
