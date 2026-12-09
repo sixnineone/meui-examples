@@ -467,9 +467,37 @@ Window {
             id: perfList
             Layout.fillWidth: true
             Layout.fillHeight: true
-            model: ["row 01","row 02","row 03","row 04","row 05","row 06","row 07","row 08",
-                    "row 09","row 10","row 11","row 12","row 13","row 14","row 15","row 16",
-                    "row 17","row 18","row 19","row 20","row 21","row 22","row 23","row 24"]
+            model: [
+              { id: "row01", title: "row 01", meta: "custom delegate" },
+              { id: "row02", title: "row 02", meta: "custom delegate" },
+              { id: "row03", title: "row 03", meta: "custom delegate" },
+              { id: "row04", title: "row 04", meta: "custom delegate" },
+              { id: "row05", title: "row 05", meta: "custom delegate" },
+              { id: "row06", title: "row 06", meta: "custom delegate" },
+              { id: "row07", title: "row 07", meta: "custom delegate" },
+              { id: "row08", title: "row 08", meta: "custom delegate" },
+              { id: "row09", title: "row 09", meta: "custom delegate" },
+              { id: "row10", title: "row 10", meta: "custom delegate" },
+              { id: "row11", title: "row 11", meta: "custom delegate" },
+              { id: "row12", title: "row 12", meta: "custom delegate" },
+              { id: "row13", title: "row 13", meta: "custom delegate" },
+              { id: "row14", title: "row 14", meta: "custom delegate" },
+              { id: "row15", title: "row 15", meta: "custom delegate" },
+              { id: "row16", title: "row 16", meta: "custom delegate" },
+              { id: "row17", title: "row 17", meta: "custom delegate" },
+              { id: "row18", title: "row 18", meta: "custom delegate" },
+              { id: "row19", title: "row 19", meta: "custom delegate" },
+              { id: "row20", title: "row 20", meta: "custom delegate" },
+              { id: "row21", title: "row 21", meta: "custom delegate" },
+              { id: "row22", title: "row 22", meta: "custom delegate" },
+              { id: "row23", title: "row 23", meta: "custom delegate" },
+              { id: "row24", title: "row 24", meta: "custom delegate" }
+            ]
+            delegate: ListItem {
+              height: 44
+              text: model.title
+              secondary: model.meta
+            }
           }
         }
         }
