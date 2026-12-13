@@ -76,3 +76,31 @@ faceCovers ASCII path memoised per face. Pixel-identical.
 Paint-only: p50 0.76ms / p95 0.96ms. Wall ~300fps uncapped.
 Dominant remaining cost is the per-flush VBO re-upload
 (cgocall) — required orphan streaming for shared storage.
+
+--- Android (2026-12-13, emulator meui_x86, Android 15, -gpu host) ---
+Baseline (ES 2.0 default, render-gl v0.3.20-era APKs in dist-x86_64):
+ Hummock scroll gfxinfo: total 16-18 frames, p50 34-42ms, janky ~50%.
+ SwiftShader (-gpu swiftshader_indirect) crashes this emulator build;
+ -gpu host boots in ~22s. gfxinfo reports Pipeline=Skia (Host) — the
+ SDL surface presents through the emulator host GL, so gfxinfo frame
+ times include host transport; use relative deltas only.
+
+Key Android-only findings/fixes (all pixel-identical screenshots):
+ 1. Android requested ES 2.0 by default, so VAOs and every generated
+    GLSL path were dead code on device. Now ES 3.0 by default
+    (meui-sdl v0.1.9; MEUI_GL_ES2=1 opts back). minSdk 26 >> API 18.
+ 2. VAO symbol registration was unconditional RegisterLibFunc, which
+    PANICS on GLES2-only libs. Now Dlsym-probed (render-gl v0.3.28).
+ 3. InvalidateGLStateCache now resets the VAO mirror (context switch).
+ 4. MEUI_* env flags were unreachable on Android (zygote-launched
+    process). Now also read from debug.meui.* system properties
+    (adb shell setprop debug.meui.fps 0 / frame_timing 1) via
+    __system_property_get shims in meui-gl (v0.5.24).
+
+After (ES 3.0 + v0.3.29, x86_64 emulator, scroll gestures):
+ Hummock p50 32ms, phone p50 46ms, device-demo p50 61ms (small samples,
+ host-GL transport dominates; absolute numbers are emulator-bound).
+ Screenshots byte-identical ES2 vs ES3 at matched scroll offsets.
+ Builds: meui v0.8.5, meui-render-gl v0.3.29, meui-gl v0.5.24,
+ meui-sdl v0.1.9. arm64 + x86_64 APKs rebuilt and ABI-verified.
+ Physical-device FPS still to be measured (no device attached).
