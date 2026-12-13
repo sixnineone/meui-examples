@@ -10,3 +10,26 @@ MeUI GL (same scene, ticker-driven repaint):
  paint-only bench (120f): p50 22.2ms, p95 41.4ms; parity.qml surfaces-only paint p50 46.7ms p95 69.7ms
 
 Headline: p50 frame time is close (Flutter 16.7 vs MeUI ~18.7ms vsync); Flutter p95 is much tighter (17.8 vs 31.3ms). MeUI uncapped does not exceed vsync materially - paint cost (~22ms p50) dominates.
+
+--- After profile fixes (meui-render-gl v0.3.21), same machine/scene ---
+
+Root causes found by pprof (12s uncapped run):
+1. Glyphs never joined the unified SDF batch on GL 3.3: DrawTexturedQuads
+   required !generatedText.ready, so text used the legacy text batch and
+   every shape/text alternation flushed both batches (102 draws/frame,
+   1.34 prims/draw). The SDF mode-1 arm is identical to the generated
+   text composite, so non-LCD glyphs now ride the unified batch.
+2. setScissorTracked re-issued glScissor (purego crossing) on every
+   Save/Restore even when the rect was unchanged (~14% of samples after fix 1).
+
+MeUI GL after fixes (meui-render-gl v0.3.21, 1280x900, 10s):
+ uncapped: fps 170.4, mean 5.87ms, p50 5.45ms, p95 10.4ms, 1705 frames
+ vsync-flagged: fps 173.0, mean 5.78ms, p50 5.35ms, p95 10.1ms, 1730 frames
+ paint-only bench (300f): p50 1.51ms, p95 4.69ms (was p50 22.2ms)
+ draws/frame: 102 -> 1; frames match Flutter vsync pacing (Flutter Linux
+ presents on vsync regardless; our -uncapped flag is MeUI-only).
+ Screenshot byte-identical before/after both fixes.
+
+Remaining hotspots (next profile): purego crossings for remaining GL
+state (cgocall ~30%), freetype glyph shaping/Index, SDFBatchTexturedQuads
+vertex expansion, os.Getenv in applyScissorTopDown trace check.

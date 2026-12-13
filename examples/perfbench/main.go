@@ -11,6 +11,8 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"runtime"
+	"runtime/pprof"
 	"sort"
 	"strings"
 	"time"
@@ -109,7 +111,33 @@ func main() {
 	height := flag.Int("h", 900, "height")
 	out := flag.String("json", "", "write JSON report here")
 	shot := flag.String("shot", "", "render first frame to PNG and exit")
+	cpuprofile := flag.String("cpuprofile", "", "write CPU profile (pprof) to this path")
+	memprofile := flag.String("memprofile", "", "write heap profile (pprof) to this path")
 	flag.Parse()
+
+	if *cpuprofile != "" {
+		f, err := os.Create(*cpuprofile)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		defer f.Close()
+		if err := pprof.StartCPUProfile(f); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		defer pprof.StopCPUProfile()
+	}
+	defer func() {
+		if *memprofile != "" {
+			f, err := os.Create(*memprofile)
+			if err == nil {
+				runtime.GC()
+				_ = pprof.WriteHeapProfile(f)
+				f.Close()
+			}
+		}
+	}()
 
 	if *uncapped {
 		_ = os.Setenv("MEUI_FPS", "0")
