@@ -33,3 +33,8 @@ MeUI GL after fixes (meui-render-gl v0.3.21, 1280x900, 10s):
 Remaining hotspots (next profile): purego crossings for remaining GL
 state (cgocall ~30%), freetype glyph shaping/Index, SDFBatchTexturedQuads
 vertex expansion, os.Getenv in applyScissorTopDown trace check.
+
+--- Round 2 (meui-render-gl v0.3.22) ---
+Cached hot-path env flags (os.Getenv was ~10% of CPU), glyph-cache
+RWMutex read fast path, SDF texture unit resolved once per call.
+Pixel-identical. Uncapped: fps ~179, p50 5.15ms, p95 9.7ms.
