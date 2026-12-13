@@ -56,3 +56,14 @@ p95 1.31ms (300f) — was p50 22.2ms before round 1. Uncapped wall
 ~283-290fps. Remaining top cost is purego GL crossings (cgocall
 ~25-29%: uploadBatchData + draw state per flush) and freetype
 Index in shapeWalk.
+
+--- Round 6 (meui-render-gl v0.3.26 + meui v0.8.4) ---
+SDF VAO (16 attrib pointers baked once; legacy fallback kept),
+generated UBOs uploaded once into a shared buffer (was V+F),
+rune->index caches in both text paths, plain-map font caches
+(UI-thread contract; RWMutex atomics removed), lazy perf-timer
+names in Panel paint/layout. Pixel-identical throughout.
+Paint-only bench: p50 0.92ms / p95 1.17ms. Wall ~283fps uncapped.
+Remaining: uploadBatchData glBufferData per flush (streaming
+orphan is required for shared cross-context storage), shapeWalk
+per-rune atlas map access, SDFBatchTexturedQuads expansion.
