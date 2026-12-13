@@ -7,7 +7,6 @@ import (
 	"github.com/sixnineone/meui"
 	"github.com/sixnineone/meui-render-sdlgpu"
 	"github.com/sixnineone/meui/graphics"
-	"github.com/sixnineone/meui/view"
 )
 
 // benchSDLGPU measures a full clear + paint + present frame on the SDL GPU
@@ -33,7 +32,7 @@ func benchSDLGPU(path string, w, h int, preset string, frames, warmup int, build
 	}
 	defer r.Close()
 
-	scene, err := view.Load(path, preset, w, h)
+	scene, err := loadScene(path, preset, w, h)
 	if err != nil {
 		return result{}, err
 	}

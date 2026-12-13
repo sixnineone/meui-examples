@@ -9,7 +9,6 @@ import (
 	"github.com/sixnineone/meui-gl/sdl3"
 	"github.com/sixnineone/meui/graphics"
 	"github.com/sixnineone/meui/platform"
-	"github.com/sixnineone/meui/view"
 )
 
 // timedDrawable measures the toolkit paint section inside the real SDL/GL
@@ -37,7 +36,7 @@ func (d *timedDrawable) Paint(c *graphics.Canvas, r graphics.Rect) {
 }
 
 func benchGL(path string, w, h int, preset string, frames, warmup int, buildVersion string) (result, error) {
-	scene, err := view.Load(path, preset, w, h)
+	scene, err := loadScene(path, preset, w, h)
 	if err != nil {
 		return result{}, err
 	}

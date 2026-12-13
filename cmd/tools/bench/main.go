@@ -144,8 +144,33 @@ func main() {
 	}
 }
 
+func loadScene(path, preset string, w, h int) (*view.Scene, error) {
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, err
+	}
+	src := string(data)
+	if strings.Contains(src, "__ROWS__") {
+		src = strings.ReplaceAll(src, "__ROWS__", benchRowsQML(200))
+	}
+	return view.Parse(src, preset, w, h)
+}
+
+func benchRowsQML(n int) string {
+	var b strings.Builder
+	b.WriteString("[")
+	for i := 0; i < n; i++ {
+		if i > 0 {
+			b.WriteString(",")
+		}
+		fmt.Fprintf(&b, `{ id: "row-%03d", title: "Row %03d — parity item", subtitle: "subtitle for row %03d", value: "%d" }`, i, i, i, i%97)
+	}
+	b.WriteString("]")
+	return b.String()
+}
+
 func benchScene(path string, w, h int, preset string, frames, warmup int, buildVersion string) (result, error) {
-	scene, err := view.Load(path, preset, w, h)
+	scene, err := loadScene(path, preset, w, h)
 	if err != nil {
 		return result{}, err
 	}
