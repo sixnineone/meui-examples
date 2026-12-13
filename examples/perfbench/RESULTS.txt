@@ -38,3 +38,11 @@ vertex expansion, os.Getenv in applyScissorTopDown trace check.
 Cached hot-path env flags (os.Getenv was ~10% of CPU), glyph-cache
 RWMutex read fast path, SDF texture unit resolved once per call.
 Pixel-identical. Uncapped: fps ~179, p50 5.15ms, p95 9.7ms.
+
+--- Round 3 (meui-render-gl v0.3.23 + meui v0.8.3) ---
+Memoised rune->glyph resolution (cmap walk once per distinct rune)
+and kern pairs in both the GL font and core FontImpl.TextWidth.
+Pixel-identical. Released-deps verification (10s uncapped):
+fps ~274, mean 3.66ms, p50 3.23ms, p95 6.0ms (was ~50fps p50 18.7ms
+before round 1). Next: purego GL-state crossings remain the largest
+single cost (~27% cgocall); SDFBatchTexturedQuads expansion next.
