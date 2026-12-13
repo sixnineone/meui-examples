@@ -104,3 +104,15 @@ After (ES 3.0 + v0.3.29, x86_64 emulator, scroll gestures):
  Builds: meui v0.8.5, meui-render-gl v0.3.29, meui-gl v0.5.24,
  meui-sdl v0.1.9. arm64 + x86_64 APKs rebuilt and ABI-verified.
  Physical-device FPS still to be measured (no device attached).
+
+--- Gesture overhaul (meui v0.9.0, 2026-12-13) ---
+Flutter-style GestureArenaManager (eager/last-standing/sweep/hold),
+least-squares VelocityTracker, frame-clock Fling on DefaultTicker
+(driven from Window.Paint; fixed 16ms InvokeTaskAfter timers removed
+from ScrollPane/ListView/DelegateListView), event When/PointerID
+stamps end-to-end (SDL pump -> shim -> core), Qt-QML animations
+(Property/Number/Color/Pause/Sequential/Parallel, Behavior on,
+State/Transition, scale/rotation/transformOrigin). All existing
+fling/purchase tests pass; screenshots unchanged. Emulator scroll
+gfxinfo unchanged in shape (host-GL transport bound); smoothness
+win is in frame-clock integration + single velocity model.
