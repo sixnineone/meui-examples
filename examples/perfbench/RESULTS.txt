@@ -46,3 +46,13 @@ Pixel-identical. Released-deps verification (10s uncapped):
 fps ~274, mean 3.66ms, p50 3.23ms, p95 6.0ms (was ~50fps p50 18.7ms
 before round 1). Next: purego GL-state crossings remain the largest
 single cost (~27% cgocall); SDFBatchTexturedQuads expansion next.
+
+--- Rounds 4-5 (meui-render-gl v0.3.24/v0.3.25) ---
+Local primitive counters (no per-primitive atomic; published on
+flush, stats unchanged), cached Font objects for the per-DrawText
+mgFont conversion (Sprintf key + alloc per label per frame).
+Pixel-identical throughout. Paint-only bench now: p50 1.06ms,
+p95 1.31ms (300f) — was p50 22.2ms before round 1. Uncapped wall
+~283-290fps. Remaining top cost is purego GL crossings (cgocall
+~25-29%: uploadBatchData + draw state per flush) and freetype
+Index in shapeWalk.
