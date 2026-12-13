@@ -1,0 +1,12 @@
+Desktop parity run 2026-12-13, 1280x900, Wayland, Intel UHD 620 (Mesa), 10s runs.
+
+Flutter 3.50.3 stable, Impeller OpenGLES, release Linux bundle:
+ vsync (default): fps 50.2, mean 19.9ms, p50 16.7ms, p95 17.8ms, 402 frames (max 1096ms startup outlier)
+ -uncapped flag (still vsync-paced): fps 56.9, mean 17.6ms, p50 16.7ms, p95 18.8ms, 569 frames
+
+MeUI GL (same scene, ticker-driven repaint):
+ vsync (MEUI_VSYNC=1): fps 53.3, mean 18.8ms, p50 18.7ms, p95 31.3ms, 533 frames
+ uncapped (MEUI_FPS=0): fps 47-52, mean 19.3-21.1ms, p50 18.4-20.2ms, p95 37.3ms
+ paint-only bench (120f): p50 22.2ms, p95 41.4ms; parity.qml surfaces-only paint p50 46.7ms p95 69.7ms
+
+Headline: p50 frame time is close (Flutter 16.7 vs MeUI ~18.7ms vsync); Flutter p95 is much tighter (17.8 vs 31.3ms). MeUI uncapped does not exceed vsync materially - paint cost (~22ms p50) dominates.
