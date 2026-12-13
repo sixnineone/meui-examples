@@ -67,3 +67,12 @@ Paint-only bench: p50 0.92ms / p95 1.17ms. Wall ~283fps uncapped.
 Remaining: uploadBatchData glBufferData per flush (streaming
 orphan is required for shared cross-context storage), shapeWalk
 per-rune atlas map access, SDFBatchTexturedQuads expansion.
+
+--- Round 7 (meui-render-gl v0.3.27 + meui v0.8.5) ---
+Merged glyph lookup: printable-ASCII glyphs/resolutions/indexes
+are direct array reads (were resolveFace map+RWMutex, glyph map,
+and per-rune cmap walks in shapeWalk/TextWidth/faceCovers).
+faceCovers ASCII path memoised per face. Pixel-identical.
+Paint-only: p50 0.76ms / p95 0.96ms. Wall ~300fps uncapped.
+Dominant remaining cost is the per-flush VBO re-upload
+(cgocall) — required orphan streaming for shared storage.
