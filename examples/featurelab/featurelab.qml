@@ -301,7 +301,7 @@ Window {
               Label { text: "Native WebView"; width: 250; height: 20 }
               WebView {
                 id: labWeb
-                width: 320; height: 260
+                width: 320; height: 190
                 url: "https://example.com/"
                 placeholder: "WebView (Android)"
               }
