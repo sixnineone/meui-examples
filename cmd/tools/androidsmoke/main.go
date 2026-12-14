@@ -42,6 +42,21 @@ type report struct {
 	Passed int     `json:"passed"`
 	Failed int     `json:"failed"`
 	Serial string  `json:"serial,omitempty"`
+	Soak   int     `json:"soak"`
+	// Gfx is the parsed dumpsys gfxinfo summary for the demo app.
+	Gfx *gfxSummary `json:"gfxinfo,omitempty"`
+	// iterSuffix tags check names per soak iteration (" #2"...).
+	iterSuffix string
+}
+
+// gfxSummary is the subset of `dumpsys gfxinfo <pkg>` we report:
+// frame count and the percentile frame times it prints.
+type gfxSummary struct {
+	Package     string  `json:"package"`
+	TotalFrames int     `json:"totalFrames"`
+	P50Ms       float64 `json:"p50Ms"`
+	P95Ms       float64 `json:"p95Ms"`
+	P99Ms       float64 `json:"p99Ms"`
 }
 
 var (
@@ -49,6 +64,7 @@ var (
 	distDir   = flag.String("dist", "", "directory holding x86_64 APKs (hummock.apk, device-demo.apk)")
 	jsonOut   = flag.Bool("json", false, "print JSON report")
 	keepShots = flag.String("shots", "", "directory to save failure screenshots (default: temp)")
+	soakN     = flag.Int("soak", 1, "repeat the launch/scroll/keyboard cycle N times (soak)")
 )
 
 func adb(args ...string) (string, error) {
@@ -101,7 +117,7 @@ func near(r1, g1, b1, r2, g2, b2, tol int) bool {
 }
 
 func (r *report) add(app, name string, ok bool, detail string) {
-	r.Checks = append(r.Checks, check{Name: name, App: app, OK: ok, Detail: detail})
+	r.Checks = append(r.Checks, check{Name: name + r.iterSuffix, App: app, OK: ok, Detail: detail})
 	if ok {
 		r.Passed++
 	} else {
@@ -151,6 +167,36 @@ func main() {
 		os.Exit(2)
 	}
 
+	rep.Soak = *soakN
+	for iter := 0; iter < *soakN; iter++ {
+		runCycle(&rep, shots, iter)
+	}
+
+	// --- gfxinfo summary (demo app) --------------------------------------
+	rep.Gfx = gfxInfo("com.sixnineone.devicedemo")
+
+	// --- Report ---------------------------------------------------------
+	if *jsonOut {
+		enc, _ := json.MarshalIndent(rep, "", "  ")
+		fmt.Println(string(enc))
+	} else {
+		fmt.Printf("\nandroidsmoke: %d passed, %d failed (device %s, soak=%d)\n", rep.Passed, rep.Failed, rep.Serial, rep.Soak)
+		if rep.Gfx != nil {
+			fmt.Printf("gfxinfo %s: frames=%d p50=%.2fms p95=%.2fms p99=%.2fms\n", rep.Gfx.Package, rep.Gfx.TotalFrames, rep.Gfx.P50Ms, rep.Gfx.P95Ms, rep.Gfx.P99Ms)
+		}
+	}
+	if rep.Failed > 0 {
+		os.Exit(1)
+	}
+}
+
+func runCycle(rep *report, shots string, iter int) {
+	suffix := ""
+	if iter > 0 {
+		suffix = fmt.Sprintf(" #%d", iter+1)
+	}
+	rep.iterSuffix = suffix
+	defer func() { rep.iterSuffix = "" }()
 	// --- Hummock: chrome + scroll -------------------------------------
 	launch("com.sixnineone.hummock")
 	if img, err := screencap(); err != nil {
@@ -220,16 +266,33 @@ func main() {
 		rep.add("device-demo", "keyboard-appears-on-tap", false, err.Error())
 	}
 
-	// --- Report ---------------------------------------------------------
-	if *jsonOut {
-		enc, _ := json.MarshalIndent(rep, "", "  ")
-		fmt.Println(string(enc))
-	} else {
-		fmt.Printf("\nandroidsmoke: %d passed, %d failed (device %s)\n", rep.Passed, rep.Failed, rep.Serial)
+}
+
+// gfxInfo parses `dumpsys gfxinfo <pkg>` percentile lines:
+// "50th percentile: 12.34ms" etc. Returns nil when unavailable.
+func gfxInfo(pkg string) *gfxSummary {
+	out, err := adb("shell", "dumpsys", "gfxinfo", pkg)
+	if err != nil || out == "" {
+		return nil
 	}
-	if rep.Failed > 0 {
-		os.Exit(1)
+	g := &gfxSummary{Package: pkg}
+	for _, line := range strings.Split(out, "\n") {
+		line = strings.TrimSpace(line)
+		switch {
+		case strings.HasPrefix(line, "Total frames rendered:"):
+			fmt.Sscanf(line, "Total frames rendered: %d", &g.TotalFrames)
+		case strings.HasPrefix(line, "50th percentile:"):
+			fmt.Sscanf(line, "50th percentile: %fms", &g.P50Ms)
+		case strings.HasPrefix(line, "95th percentile:"):
+			fmt.Sscanf(line, "95th percentile: %fms", &g.P95Ms)
+		case strings.HasPrefix(line, "99th percentile:"):
+			fmt.Sscanf(line, "99th percentile: %fms", &g.P99Ms)
+		}
 	}
+	if g.TotalFrames == 0 {
+		return nil
+	}
+	return g
 }
 
 // regionChanged reports whether any sampled pixel in the rect differs.
