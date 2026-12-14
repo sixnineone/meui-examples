@@ -321,16 +321,16 @@ Window {
               Label { text: "Locale-aware SpinBoxes"; width: 300; height: 20 }
 
               Label { text: "en-US — 1,234,567.89"; width: 300; height: 16 }
-              SpinBox { id: spUS; width: 320; height: 40; minimumValue: 0; maximumValue: 100000000; value: 1234567.89; decimals: 2 }
+              SpinBox { id: spUS; width: 320; height: 40; minimumValue: 0; maximumValue: 100000000; value: 1234567.50; decimals: 2 }
 
               Label { text: "de-DE — 1.234.567,89"; width: 300; height: 16 }
-              SpinBox { id: spDE; width: 320; height: 40; minimumValue: 0; maximumValue: 100000000; value: 1234567.89; decimals: 2 }
+              SpinBox { id: spDE; width: 320; height: 40; minimumValue: 0; maximumValue: 100000000; value: 1234567.50; decimals: 2 }
 
               Label { text: "en-IN — 12,34,567.89 (Indian grouping)"; width: 320; height: 16 }
-              SpinBox { id: spIN; width: 320; height: 40; minimumValue: 0; maximumValue: 100000000; value: 1234567.89; decimals: 2 }
+              SpinBox { id: spIN; width: 320; height: 40; minimumValue: 0; maximumValue: 100000000; value: 1234567.50; decimals: 2 }
 
               Label { text: "ja-JP — ¥1,234,568"; width: 300; height: 16 }
-              SpinBox { id: spJP; width: 320; height: 40; minimumValue: 0; maximumValue: 100000000; value: 1234567.89; decimals: 0 }
+              SpinBox { id: spJP; width: 320; height: 40; minimumValue: 0; maximumValue: 100000000; value: 1234567.50; decimals: 0 }
 
               Label { text: "State persistence round trip"; width: 300; height: 20 }
               Label { text: "Type below, switch tabs, relaunch the app — the text returns (STATE-1)."; width: 320; height: 34 }
