@@ -250,8 +250,6 @@ Window {
               Label { text: "password"; width: 250; height: 16 }
               TextField { id: tfPassword; width: 320; height: 44; inputType: "password"; placeholderText: "••••••••" }
 
-              Label { text: "phone"; width: 250; height: 16 }
-              TextField { id: tfPhone; width: 320; height: 44; inputType: "phone"; placeholderText: "+27 …" }
 
               Label { text: "Double-tap a word to select it; drag handles"; width: 320; height: 18 }
               Label { id: taWords; width: 320; height: 72; text: "TextArea removed for bisect" }
