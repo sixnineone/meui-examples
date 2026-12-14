@@ -162,12 +162,18 @@ func main() {
 
 	hummock := filepath.Join(*distDir, "hummock.apk")
 	demo := filepath.Join(*distDir, "device-demo.apk")
+	featurelab := filepath.Join(*distDir, "featurelab.apk")
 	if out, err := adb("install", "-r", hummock); err != nil || !strings.Contains(out, "Success") {
 		fmt.Fprintf(os.Stderr, "install hummock failed: %v %s\n", err, out)
 		os.Exit(2)
 	}
 	if out, err := adb("install", "-r", demo); err != nil || !strings.Contains(out, "Success") {
 		fmt.Fprintf(os.Stderr, "install device-demo failed: %v %s\n", err, out)
+		os.Exit(2)
+	}
+
+	if out, err := adb("install", "-r", featurelab); err != nil || !strings.Contains(out, "Success") {
+		fmt.Fprintf(os.Stderr, "install featurelab failed: %v %s\n", err, out)
 		os.Exit(2)
 	}
 
@@ -274,6 +280,59 @@ func runCycle(rep *report, shots string, iter int) {
 		rep.add("device-demo", "keyboard-appears-on-tap", false, err.Error())
 	}
 
+	// --- FeatureLab: motion/gestures/filter ------------------------------
+	// Coordinates are for the 1080x2400 @2.625 emulator (the harness's
+	// reference device), verified by hand during development.
+	launch("com.sixnineone.featurelab")
+	time.Sleep(2 * time.Second)
+	if img, err := screencap(); err != nil {
+		rep.add("featurelab", "launch", false, err.Error())
+	} else {
+		rep.add("featurelab", "launch", true, "")
+		r, g, b := sample(img, 100, 800)
+		blue := b > 120 && b > r+30
+		rep.add("featurelab", "motion-box-visible", blue, fmt.Sprintf("animBox sample (%d,%d,%d), want blue", r, g, b))
+		_, _ = adb("shell", "input", "tap", "200", "930") // Grow
+		time.Sleep(1500 * time.Millisecond)
+		if img2, err := screencap(); err == nil {
+			r2, _, _ := sample(img2, 700, 800)
+			rep.add("featurelab", "behavior-grow", r2 > 20, fmt.Sprintf("widened-box sample r=%d, want >20 (box grew)", r2))
+		}
+		_, _ = adb("shell", "input", "tap", "420", "480")
+		time.Sleep(1500 * time.Millisecond)
+		_, _ = adb("shell", "input", "tap", "400", "1640")
+		time.Sleep(150 * time.Millisecond)
+		_, _ = adb("shell", "input", "tap", "400", "1640")
+		time.Sleep(1200 * time.Millisecond)
+		if img3, err := screencap(); err == nil {
+			r3, g3, _ := sample(img3, 400, 1640)
+			rep.add("featurelab", "double-tap-cycles", g3 > r3+30, fmt.Sprintf("tapbox sample (%d,%d), want green-dominant after double-tap", r3, g3))
+		}
+		_, _ = adb("shell", "input", "tap", "1030", "480")
+		time.Sleep(1500 * time.Millisecond)
+		_, _ = adb("shell", "input", "tap", "190", "990") // Grayscale
+		time.Sleep(1500 * time.Millisecond)
+		if img4, err := screencap(); err == nil {
+			sr, sg, sb := sample(img4, 190, 800)
+			gray := abs(sr-sg) < 14 && abs(sg-sb) < 14 && sr > 40 && sr < 200
+			rep.add("featurelab", "grayscale-filter", gray, fmt.Sprintf("swatch sample (%d,%d,%d), want gray", sr, sg, sb))
+			_, _ = adb("shell", "input", "tap", "810", "480")
+			time.Sleep(1500 * time.Millisecond)
+			if img5, err := screencap(); err == nil {
+				tr, tg, tb := sample(img5, 540, 880)
+				notBlack := (tr + tg + tb) > 60
+				rep.add("featurelab", "text-tab-renders", notBlack, fmt.Sprintf("text-tab sample (%d,%d,%d), want non-black content", tr, tg, tb))
+			}
+		}
+	}
+
+}
+
+func abs(v int) int {
+	if v < 0 {
+		return -v
+	}
+	return v
 }
 
 // gfxInfo parses `dumpsys gfxinfo <pkg>` percentile lines:
