@@ -248,11 +248,24 @@ Window {
 
 
               Label { text: "password"; width: 250; height: 16 }
-              TextField { id: tfPassword; width: 320; height: 44; inputType: "text"; placeholderText: "password" }
+              TextField { id: tfPassword; width: 320; height: 44; inputType: "password"; placeholderText: "password" }
 
+
+              Label { text: "phone"; width: 250; height: 16 }
+              TextField { id: tfPhone; width: 320; height: 44; inputType: "phone"; placeholderText: "+27 …" }
+
+              Label { text: "url"; width: 250; height: 16 }
+              TextField { id: tfUrl; width: 320; height: 44; inputType: "url"; placeholderText: "https://…" }
+
+              Label { text: "pin"; width: 250; height: 16 }
+              TextField { id: tfPin; width: 320; height: 44; inputType: "pin"; placeholderText: "1234" }
 
               Label { text: "Double-tap a word to select it; drag handles"; width: 320; height: 18 }
-              Label { id: taWords; width: 320; height: 72; text: "TextArea removed for bisect" }
+              TextArea {
+                id: taWords
+                width: 320; height: 120
+                text: "The quick brown fox jumps over the lazy dog. Double-tap any word here, then drag the selection handles to adjust the range."
+              }
 
               Label { id: textReadout; text: "selection: —"; width: 320; height: 18 }
               Button { id: btnShowSelection; text: "Report selection"; width: 160; height: 36 }
