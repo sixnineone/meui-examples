@@ -243,17 +243,9 @@ Window {
               Label { text: "number / decimal"; width: 250; height: 16 }
               TextField { id: tfNumber; width: 320; height: 44; inputType: "number"; placeholderText: "12.50" }
 
-              Label { text: "password"; width: 250; height: 16 }
-              TextField { id: tfPassword; width: 320; height: 44; inputType: "password"; placeholderText: "••••••••" }
 
-              Label { text: "phone"; width: 250; height: 16 }
-              TextField { id: tfPhone; width: 320; height: 44; inputType: "phone"; placeholderText: "+27 …" }
 
-              Label { text: "url"; width: 250; height: 16 }
-              TextField { id: tfUrl; width: 320; height: 44; inputType: "url"; placeholderText: "https://…" }
 
-              Label { text: "pin"; width: 250; height: 16 }
-              TextField { id: tfPin; width: 320; height: 44; inputType: "pin"; placeholderText: "1234" }
 
               Label { text: "Double-tap a word to select it; drag handles"; width: 320; height: 18 }
               Label { id: taWords; width: 320; height: 72; text: "TextArea removed for bisect" }
