@@ -1,0 +1,265 @@
+// Package featurelab is the FeatureLab demo: one scene, six tabs, each
+// exercising a recent toolkit feature end-to-end on a real device:
+//
+//   Motion   — Qt-QML animations declared in QML, driven from Go buttons.
+//   Gestures — pinch ScaleTarget + drag (PinchPad), double-tap MouseArea.
+//   Scroll   — clamping vs bouncing ScrollPhysics (QML property).
+//   Text     — keyboard input types, word-select + handles (readout).
+//   Filter   — colour-matrix filters (FilterSwatch paints) and the
+//              native WebView (host wired from the app facade).
+//   Locale   — locale SpinBoxes (Go-set Locale) + STATE-1 persistence
+//              (the shell snapshots; relaunch restores).
+//
+// Wiring is in Go, like demoapp: the features under test are Go APIs
+// as much as QML, and a button that does nothing is visible on screen.
+package featurelab
+
+import (
+	_ "embed"
+	"fmt"
+	"time"
+
+	"github.com/sixnineone/meui"
+	"github.com/sixnineone/meui/graphics"
+	"github.com/sixnineone/meui/platform"
+	"github.com/sixnineone/meui/qml"
+	"github.com/sixnineone/meui/theme"
+	"github.com/sixnineone/meui/widgets"
+)
+
+//go:embed featurelab.qml
+var Scene string
+
+// Lab is the built FeatureLab: root window, services needed to wire
+// the platform-dependent pages, and handles for the harness.
+type Lab struct {
+	Root *meui.Window
+	reg  *qml.BoundWidgetRegistry
+	// WebHost, when set by the host app before Wire, feeds the
+	// WebView widget (native view on Android).
+	WebHost platform.WebViewHost
+	// OnSaveNow is called by the "Save state now" button; the host
+	// app's shell provides the real snapshot.
+	OnSaveNow func()
+}
+
+// New parses the scene WITHOUT wiring (same forced order as demoapp:
+// parse → add window → wire).
+func New() (*Lab, error) {
+	if err := theme.LoadAutoPreset(); err != nil {
+		return nil, fmt.Errorf("theme: %w", err)
+	}
+	res, err := qml.ParseWithBindings(Scene)
+	if err != nil {
+		return nil, fmt.Errorf("featurelab scene: %w", err)
+	}
+	root, ok := res.Widget.(*meui.Window)
+	if !ok {
+		return nil, fmt.Errorf("featurelab scene root is %T, want *meui.Window", res.Widget)
+	}
+	if res.Widgets == nil {
+		return nil, fmt.Errorf("featurelab scene has no widget registry")
+	}
+	return &Lab{Root: root, reg: res.Widgets}, nil
+}
+
+// ShowPage selects a tab by index (0 Motion … 5 Locale).
+func (l *Lab) ShowPage(i int) {
+	if l == nil || l.reg == nil {
+		return
+	}
+	if tp, ok := l.reg.Get("labPages").(*widgets.TabPanel); ok {
+		tp.SetActiveTab(i)
+	}
+}
+
+type boundSetter interface{ SetBoundProperty(name string, value interface{}) }
+
+func (l *Lab) setText(id, text string) {
+	w := l.reg.Get(id)
+	if w == nil {
+		return
+	}
+	if b, ok := w.(boundSetter); ok {
+		b.SetBoundProperty("text", text)
+	}
+}
+
+func (l *Lab) onClick(id string, fn func()) {
+	w := l.reg.Get(id)
+	if w == nil {
+		return
+	}
+	if b, ok := w.(*widgets.Button); ok {
+		b.SetOnClicked(fn)
+	}
+}
+
+// Wire connects buttons, gesture targets, filters and the WebView.
+func (l *Lab) Wire() {
+	reg := l.reg
+
+	// ── Motion: Behavior-driven width (QML Behavior on width) ───────────
+	if box := reg.Get("animBox"); box != nil {
+		setW := func(w float32) {
+			fr := box.FrameRect()
+			box.SetFrameRect(graphics.NewRect(fr.X, fr.Y, w, fr.Height))
+			box.MarkForRedraw()
+		}
+		l.onClick("btnGrow", func() { setW(236) })
+		l.onClick("btnShrink", func() { setW(120) })
+	}
+	// Color cycle on tap (Panel mouse-down → ColorAnimation).
+	colors := []graphics.Color{0xFFC62828, 0xFF2E7D32, 0xFF1565C0, 0xFF6A1B9A, 0xFFEF6C00}
+	ci := 0
+	if cb, ok := reg.Get("colorBox").(*meui.Panel); ok && cb != nil {
+		cb.SetOnMouseDown(func(x, y float32, button int) {
+			ci = (ci + 1) % len(colors)
+			a := &meui.ColorAnimation{
+				Target: cb, Property: "color", To: colors[ci],
+				Duration: 350 * time.Millisecond,
+			}
+			a.Start()
+		})
+	}
+	// State toggle with a Go transition (width/height animate).
+	big := false
+	tr := &meui.Transition{Duration: 350 * time.Millisecond, Properties: []string{"width", "height"}}
+	if sb, ok := reg.Get("stateBox").(*meui.Panel); ok && sb != nil {
+		sb.SetOnMouseDown(func(x, y float32, button int) {
+			big = !big
+			w, h := float32(120), float32(60)
+			label := "normal"
+			if big {
+				w, h, label = 236, 92, "big"
+			}
+			meui.ApplyState(&meui.State{Name: "toggle", Changes: []meui.StateChange{
+				{Target: sb, Property: "width", Value: w},
+				{Target: sb, Property: "height", Value: h},
+			}}, tr)
+			l.setText("stateLabel", label)
+		})
+	}
+	// scale/opacity transforms.
+	if sb := reg.Get("scaleBox"); sb != nil {
+		scaled := false
+		l.onClick("btnScale", func() {
+			scaled = !scaled
+			s := float32(1.0)
+			if scaled {
+				s = 1.5
+			}
+			if sc, ok := sb.(interface{ SetScaleFactor(float32) }); ok {
+				sc.SetScaleFactor(s)
+			}
+			sb.MarkForRedraw()
+		})
+	}
+	if fb, ok := reg.Get("fadeBox").(*meui.Panel); ok && fb != nil {
+		faded := false
+		l.onClick("btnFade", func() {
+			faded = !faded
+			o := float32(0.45)
+			if faded {
+				o = 0.12
+			}
+			fb.SetOpacity(o)
+			fb.MarkForRedraw()
+		})
+	}
+
+	// ── Gestures ──────────────────────────────────────────────────────────
+	if pp, ok := reg.Get("pinchPad").(*PinchPad); ok && pp != nil {
+		pp.OnScale = func(s float32) {
+			l.setText("pinchReadout", fmt.Sprintf("scale: %.2f", s))
+		}
+		pp.OnSettled = func(x, y float32) {
+			l.setText("dragReadout", fmt.Sprintf("settled at (%.0f, %.0f)", x, y))
+		}
+	}
+	// Double-tap reset (MouseArea inside dtapBox).
+	dtaps := 0
+	if ma, ok := reg.Get("dtapArea").(*meui.MouseArea); ok && ma != nil {
+		ma.OnDoubleClicked = func() {
+			dtaps++
+			cols := []graphics.Color{0xFF2E7D32, 0xFFC62828, 0xFF1565C0}
+			if p, ok := reg.Get("dtapBox").(*meui.Panel); ok && p != nil {
+				p.SetBackground(graphics.Ink(cols[dtaps%len(cols)]))
+				p.MarkForRedraw()
+			}
+			l.setText("dtapReadout", fmt.Sprintf("double-taps: %d", dtaps))
+		}
+	}
+
+	// ── Text lab ──────────────────────────────────────────────────────────
+	l.onClick("btnShowSelection", func() {
+		ta, _ := reg.Get("taWords").(*widgets.TextArea)
+		if ta == nil {
+			return
+		}
+		sel := ta.GetSelectedText()
+		if sel == "" {
+			l.setText("textReadout", "selection: (none — double-tap a word)")
+		} else {
+			l.setText("textReadout", fmt.Sprintf("selection: %q", sel))
+		}
+	})
+
+	// ── Filter ────────────────────────────────────────────────────────────
+	swatches := []string{"filtRed", "filtGreen", "filtBlue"}
+	applyFilter := func(name string) {
+		for _, id := range swatches {
+			if sw, ok := reg.Get(id).(*FilterSwatch); ok && sw != nil {
+				sw.SetFilter(name)
+			}
+		}
+		l.setText("filterReadout", "filter: "+name)
+	}
+	l.onClick("btnGray", func() { applyFilter("grayscale") })
+	l.onClick("btnTint", func() { applyFilter("tint") })
+	l.onClick("btnClearFilter", func() { applyFilter("none") })
+
+	// WebView.
+	if wv, ok := reg.Get("labWeb").(*widgets.WebView); ok && wv != nil {
+		if l.WebHost != nil {
+			wv.SetHost(l.WebHost)
+			wv.Load("https://example.com/")
+			l.setText("webReadout", "web: loading example.com…")
+		} else {
+			l.setText("webReadout", "web: no native host (desktop)")
+		}
+	}
+	l.onClick("btnWebReload", func() {
+		if wv, ok := reg.Get("labWeb").(*widgets.WebView); ok && wv != nil {
+			wv.Load("https://example.com/")
+			l.setText("webReadout", "web: reloading…")
+		}
+	})
+	l.onClick("btnWebBack", func() {
+		if wv, ok := reg.Get("labWeb").(*widgets.WebView); ok && wv != nil {
+			wv.GoBack()
+		}
+	})
+
+	// ── Locale ────────────────────────────────────────────────────────────
+	setLocale := func(id, tag string, decimals int) {
+		sp, ok := reg.Get(id).(*widgets.SpinBox)
+		if !ok || sp == nil {
+			return
+		}
+		sp.Locale = meui.LookupLocale(tag)
+		sp.LocaleSet = true
+		sp.Decimals = decimals
+	}
+	setLocale("spUS", "en-US", 2)
+	setLocale("spDE", "de-DE", 2)
+	setLocale("spIN", "en-IN", 2)
+	setLocale("spJP", "ja-JP", 0)
+
+	l.onClick("btnSaveNow", func() {
+		if l.OnSaveNow != nil {
+			l.OnSaveNow()
+		}
+		l.setText("persistReadout", fmt.Sprintf("saved at %s — relaunch to verify", time.Now().Format("15:04:05")))
+	})
+}
