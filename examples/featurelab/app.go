@@ -1,14 +1,14 @@
 // Package featurelab is the FeatureLab demo: one scene, six tabs, each
 // exercising a recent toolkit feature end-to-end on a real device:
 //
-//   Motion   — Qt-QML animations declared in QML, driven from Go buttons.
-//   Gestures — pinch ScaleTarget + drag (PinchPad), double-tap MouseArea.
-//   Scroll   — clamping vs bouncing ScrollPhysics (QML property).
-//   Text     — keyboard input types, word-select + handles (readout).
-//   Filter   — colour-matrix filters (FilterSwatch paints) and the
-//              native WebView (host wired from the app facade).
-//   Locale   — locale SpinBoxes (Go-set Locale) + STATE-1 persistence
-//              (the shell snapshots; relaunch restores).
+//	Motion   — Qt-QML animations declared in QML, driven from Go buttons.
+//	Gestures — pinch ScaleTarget + drag (PinchPad), double-tap MouseArea.
+//	Scroll   — clamping vs bouncing ScrollPhysics (QML property).
+//	Text     — keyboard input types, word-select + handles (readout).
+//	Filter   — colour-matrix filters (FilterSwatch paints) and the
+//	           native WebView (host wired from the app facade).
+//	Locale   — locale SpinBoxes (Go-set Locale) + STATE-1 persistence
+//	           (the shell snapshots; relaunch restores).
 //
 // Wiring is in Go, like demoapp: the features under test are Go APIs
 // as much as QML, and a button that does nothing is visible on screen.
@@ -73,7 +73,9 @@ func (l *Lab) ShowPage(i int) {
 	}
 }
 
-type boundSetter interface{ SetBoundProperty(name string, value interface{}) }
+type boundSetter interface {
+	SetBoundProperty(name string, value interface{})
+}
 
 func (l *Lab) setText(id, text string) {
 	w := l.reg.Get(id)
@@ -177,16 +179,14 @@ func (l *Lab) Wire() {
 			l.setText("dragReadout", fmt.Sprintf("settled at (%.0f, %.0f)", x, y))
 		}
 	}
-	// Double-tap reset (MouseArea inside dtapBox).
+	// Double-tap reset (TapBox implements DoubleTapTarget).
 	dtaps := 0
-	if ma, ok := reg.Get("dtapArea").(*meui.MouseArea); ok && ma != nil {
-		ma.OnDoubleClicked = func() {
+	cols := []graphics.Color{0xFF2E7D32, 0xFFC62828, 0xFF1565C0}
+	if tb, ok := reg.Get("dtapBox").(*TapBox); ok && tb != nil {
+		tb.OnDoubleTapCb = func() {
 			dtaps++
-			cols := []graphics.Color{0xFF2E7D32, 0xFFC62828, 0xFF1565C0}
-			if p, ok := reg.Get("dtapBox").(*meui.Panel); ok && p != nil {
-				p.SetBackground(graphics.Ink(cols[dtaps%len(cols)]))
-				p.MarkForRedraw()
-			}
+			tb.Color = cols[dtaps%len(cols)]
+			tb.MarkForRedraw()
 			l.setText("dtapReadout", fmt.Sprintf("double-taps: %d", dtaps))
 		}
 	}
