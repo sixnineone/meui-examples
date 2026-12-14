@@ -131,9 +131,26 @@ func (r *report) add(app, name string, ok bool, detail string) {
 }
 
 func launch(pkg string) {
-	_, _ = adb("shell", "am", "force-stop", pkg)
-	_, _ = adb("shell", "monkey", "-p", pkg, "-c", "android.intent.category.LAUNCHER", "1")
-	time.Sleep(6 * time.Second)
+	for attempt := 0; attempt < 3; attempt++ {
+		_, _ = adb("shell", "am", "force-stop", pkg)
+		_, _ = adb("shell", "monkey", "-p", pkg, "-c", "android.intent.category.LAUNCHER", "1")
+		time.Sleep(6 * time.Second)
+		out, _ := adb("shell", "dumpsys", "window", "windows")
+		if strings.Contains(out, pkg) && (strings.Contains(out, "mCurrentFocus") || strings.Contains(out, "mFocusedApp")) {
+			// Focus lines name the foreground package; the raw
+			// substring check alone matches back-stack mentions,
+			// so also require the resumed-activity line to name it.
+			if strings.Contains(out, "topResumedActivity") {
+				for _, line := range strings.Split(out, "\n") {
+					if strings.Contains(line, "topResumedActivity") && strings.Contains(line, pkg) {
+						return
+					}
+				}
+			} else {
+				return
+			}
+		}
+	}
 }
 
 func main() {
@@ -228,7 +245,7 @@ func runCycle(rep *report, shots string, iter int) {
 			fmt.Sprintf("top-centre pixel (%d,%d,%d), want cream (247,243,233)", r, g, b))
 		// Scroll: swipe up in the list, expect content change.
 		before, _ := screencap()
-		_, _ = adb("shell", "input", "swipe", "540", "1800", "540", "700", "600")
+		_, _ = adb("shell", "input", "swipe", "540", "1500", "540", "600", "300")
 		time.Sleep(2 * time.Second)
 		after, _ := screencap()
 		moved := false
@@ -239,6 +256,20 @@ func runCycle(rep *report, shots string, iter int) {
 				r2, g2, b2 := sample(after, 540, y)
 				if !near(r1, g1, b1, r2, g2, b2, 30) {
 					moved = true
+				}
+			}
+		}
+		if !moved {
+			// One retry swipe (first can be eaten by a delegate tap).
+			_, _ = adb("shell", "input", "swipe", "540", "1500", "540", "600", "300")
+			time.Sleep(2 * time.Second)
+			if after2, _ := screencap(); after2 != nil && before != nil {
+				for y := 700; y < 900 && !moved; y += 20 {
+					r1, g1, b1 := sample(before, 540, y)
+					r2, g2, b2 := sample(after2, 540, y)
+					if !near(r1, g1, b1, r2, g2, b2, 30) {
+						moved = true
+					}
 				}
 			}
 		}
@@ -258,7 +289,7 @@ func runCycle(rep *report, shots string, iter int) {
 		_, _ = adb("shell", "input", "swipe", "540", "1600", "540", "500", "1000")
 		time.Sleep(2 * time.Second)
 	}
-	_, _ = adb("shell", "input", "tap", "400", "912") // Text entry field
+	_, _ = adb("shell", "input", "tap", "400", "960") // Text entry field (resting y varies 890-1030 across runs)
 	time.Sleep(2 * time.Second)
 	if img, err := screencap(); err == nil {
 		// Keyboard occupies the bottom ~40%: sample a known key area
@@ -278,7 +309,7 @@ func runCycle(rep *report, shots string, iter int) {
 				_, _ = adb("shell", "input", "swipe", "540", "1600", "540", "500", "1000")
 				time.Sleep(2 * time.Second)
 			}
-			_, _ = adb("shell", "input", "tap", "400", "912")
+			_, _ = adb("shell", "input", "tap", "400", "960")
 			time.Sleep(2 * time.Second)
 			if imgR, errR := screencap(); errR == nil {
 				r, g, b := sample(imgR, imgR.Bounds().Dx()/2, imgR.Bounds().Dy()-300)
@@ -289,6 +320,8 @@ func runCycle(rep *report, shots string, iter int) {
 			}
 		}
 		_, _ = adb("shell", "input", "text", "Hello123")
+		time.Sleep(1 * time.Second)
+		_, _ = adb("shell", "input", "keyevent", "4") // BACK: hide IME for next iteration
 		time.Sleep(1 * time.Second)
 		if img2, err := screencap(); err == nil {
 			// The typed text renders in the field (upper area). We
