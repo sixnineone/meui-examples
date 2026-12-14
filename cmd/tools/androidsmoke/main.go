@@ -228,7 +228,7 @@ func runCycle(rep *report, shots string, iter int) {
 			fmt.Sprintf("top-centre pixel (%d,%d,%d), want cream (247,243,233)", r, g, b))
 		// Scroll: swipe up in the list, expect content change.
 		before, _ := screencap()
-		_, _ = adb("shell", "input", "swipe", "540", "1500", "540", "600", "300")
+		_, _ = adb("shell", "input", "swipe", "540", "1800", "540", "700", "600")
 		time.Sleep(2 * time.Second)
 		after, _ := screencap()
 		moved := false
@@ -251,10 +251,13 @@ func runCycle(rep *report, shots string, iter int) {
 	// --- Device demo: keyboard -----------------------------------------
 	_, _ = adb("shell", "pm", "clear", "com.sixnineone.devicedemo")
 	launch("com.sixnineone.devicedemo")
-	_, _ = adb("shell", "input", "swipe", "540", "1600", "540", "500", "300")
-	time.Sleep(1 * time.Second)
-	_, _ = adb("shell", "input", "swipe", "540", "1600", "540", "500", "300")
-	time.Sleep(1 * time.Second)
+	// Slow drags (1000ms) so fling momentum doesn't overshoot the
+	// field's resting position — fast 300ms swipes land variably
+	// (soak=10 failures, 2026-12-14).
+	for i := 0; i < 2; i++ {
+		_, _ = adb("shell", "input", "swipe", "540", "1600", "540", "500", "1000")
+		time.Sleep(2 * time.Second)
+	}
 	_, _ = adb("shell", "input", "tap", "400", "912") // Text entry field
 	time.Sleep(2 * time.Second)
 	if img, err := screencap(); err == nil {
@@ -269,8 +272,12 @@ func runCycle(rep *report, shots string, iter int) {
 			saveShot(img, filepath.Join(shots, "demo-nokeyboard.png"))
 		}
 		if !kb {
-			// One retry: the first tap can land while the page is
-			// still settling after the scroll swipes.
+			// One retry: re-run the slow drags + tap (the first
+			// sequence may have overshot or undershot the field).
+			for i := 0; i < 2; i++ {
+				_, _ = adb("shell", "input", "swipe", "540", "1600", "540", "500", "1000")
+				time.Sleep(2 * time.Second)
+			}
 			_, _ = adb("shell", "input", "tap", "400", "912")
 			time.Sleep(2 * time.Second)
 			if imgR, errR := screencap(); errR == nil {
