@@ -241,6 +241,14 @@ func NewTapBox() *TapBox {
 	return &TapBox{BaseWidget: *meui.NewBaseWidget(), Label: "double-tap me", Color: 0xFFC62828}
 }
 
+// OwnsPressAt implements meui.PressOwner: without it, an enclosing
+// ScrollPane becomes the press owner and the arena hit is the pane,
+// so nearestDoubleTapTarget never reaches this box (found on
+// emulator: double-tap inside a ScrollPane silently dead).
+func (t *TapBox) OwnsPressAt(x, y float32) bool {
+	return t.Enabled() && t.ContainsPoint(x, y)
+}
+
 // OnDoubleTap implements meui.DoubleTapTarget.
 func (t *TapBox) OnDoubleTap(x, y float32) {
 	if t.OnDoubleTapCb != nil {
@@ -284,3 +292,4 @@ func (t *TapBox) SetBoundProperty(name string, value interface{}) {
 }
 
 var _ meui.DoubleTapTarget = (*TapBox)(nil)
+var _ meui.PressOwner = (*TapBox)(nil)
