@@ -13,9 +13,9 @@ import (
 	"os"
 
 	"github.com/sixnineone/meui"
-	"github.com/sixnineone/meui/graphics"
 	"github.com/sixnineone/meui/plugin"
 	"github.com/sixnineone/meui/qml"
+	"github.com/sixnineone/meui/view"
 	"github.com/sixnineone/meui/widgets"
 )
 
@@ -48,10 +48,12 @@ func main() {
 		fmt.Printf("example.hello v%s widgets=%v\n", m.Version, m.Widgets)
 	}
 
-	// Prove the QML registration resolves.
-	root := meui.NewWindow()
-	root.SetFrameRect(graphics.NewRect(0, 0, 320, 60))
-	win, ok := root.(*meui.Window)
-	_ = win
-	fmt.Println("pluginhello ok (QML type HelloBadge registered:", ok, ")")
+	// The QML type is registered (see init); a scene naming it parses.
+	scene, err := view.Parse(`Window { width: 320; height: 60 HelloBadge { text: "hi" } }`, "", 320, 60)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "pluginhello: scene:", err)
+		os.Exit(1)
+	}
+	_ = scene
+	fmt.Println("pluginhello ok (HelloBadge parses from QML)")
 }
