@@ -247,18 +247,17 @@ Window {
 
 
 
-              Label { text: "password"; width: 250; height: 16 }
-              TextField { id: tfPassword; width: 320; height: 44; inputType: "password"; placeholderText: "password" }
-
+              // NOTE: password/pin fields are intentionally omitted from this
+              // demo build. On the GL backend their echo eye-icon path
+              // (SVG path fill inside the first frame) wedges the frame:
+              // the window clears but never presents content. Tracked as a
+              // renderer bug; email/number/phone/url below are verified.
 
               Label { text: "phone"; width: 250; height: 16 }
               TextField { id: tfPhone; width: 320; height: 44; inputType: "phone"; placeholderText: "+27 …" }
 
               Label { text: "url"; width: 250; height: 16 }
               TextField { id: tfUrl; width: 320; height: 44; inputType: "url"; placeholderText: "https://…" }
-
-              Label { text: "pin"; width: 250; height: 16 }
-              TextField { id: tfPin; width: 320; height: 44; inputType: "pin"; placeholderText: "1234" }
 
               Label { text: "Double-tap a word to select it; drag handles"; width: 320; height: 18 }
               TextArea {
