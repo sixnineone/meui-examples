@@ -58,9 +58,11 @@ Window {
         Tab {
           title: "Motion"
           ScrollPane {
+            id: pane0
             Layout.fillWidth: true
             Layout.fillHeight: true
             VStack {
+              width: 336
               height: 1150
               spacing: 10
               margins: 12
@@ -159,9 +161,11 @@ Window {
         Tab {
           title: "Gestures"
           ScrollPane {
+            id: pane1
             Layout.fillWidth: true
             Layout.fillHeight: true
             VStack {
+              width: 336
               height: 900
               spacing: 10
               margins: 12
@@ -222,9 +226,11 @@ Window {
         Tab {
           title: "Text"
           ScrollPane {
+            id: pane2
             Layout.fillWidth: true
             Layout.fillHeight: true
             VStack {
+              width: 336
               height: 1100
               spacing: 10
               margins: 12
@@ -266,9 +272,11 @@ Window {
         Tab {
           title: "Filter"
           ScrollPane {
+            id: pane3
             Layout.fillWidth: true
             Layout.fillHeight: true
             VStack {
+              width: 336
               height: 1250
               spacing: 10
               margins: 12
@@ -306,9 +314,11 @@ Window {
         Tab {
           title: "Locale"
           ScrollPane {
+            id: pane4
             Layout.fillWidth: true
             Layout.fillHeight: true
             VStack {
+              width: 336
               height: 950
               spacing: 10
               margins: 12

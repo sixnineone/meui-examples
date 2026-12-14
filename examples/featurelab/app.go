@@ -101,6 +101,18 @@ func (l *Lab) onClick(id string, fn func()) {
 func (l *Lab) Wire() {
 	reg := l.reg
 
+	// Arena gestures (double-tap, pinch) resolve their target from
+	// the window hit test, which descends into ScrollPane content
+	// only when hitTestContent is on (opt-in: the pane otherwise
+	// owns presses and routes clicks internally — buttons still
+	// work, but DoubleTapTarget/ScaleTarget descendants are
+	// invisible to the recognizers).
+	for _, id := range []string{"pane0", "pane1", "pane2", "pane3", "pane4"} {
+		if sp, ok := reg.Get(id).(*widgets.ScrollPane); ok && sp != nil {
+			sp.SetHitTestContent(true)
+		}
+	}
+
 	// ── Motion: Behavior-driven width (QML Behavior on width) ───────────
 	if box := reg.Get("animBox"); box != nil {
 		setW := func(w float32) {

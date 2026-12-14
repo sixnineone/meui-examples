@@ -16,8 +16,8 @@ github.com/llgcode/ps v0.0.0-20210114104736-f4b0c5d1e02e h1:ZAvbj5hI/G/EbAYAcj4y
 github.com/llgcode/ps v0.0.0-20210114104736-f4b0c5d1e02e/go.mod h1:1l8ky+Ew27CMX29uG+a2hNOKpeNYEQjjtiALiBlFQbY=
 github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
-github.com/sixnineone/meui v0.9.32 h1:Va7SGqcp298dGAXmLrgv9SN8NyYEfTeX920yWxmzHtk=
-github.com/sixnineone/meui v0.9.32/go.mod h1:OaI8NncQcEtM/abc6sOnbSYcfhUTaIt0/C1EjB4SR3s=
+github.com/sixnineone/meui v0.9.35 h1:pCAUQ6pkWv524tvdgYUB5BTCY81Xgv67oyr5cKAJOeE=
+github.com/sixnineone/meui v0.9.35/go.mod h1:OaI8NncQcEtM/abc6sOnbSYcfhUTaIt0/C1EjB4SR3s=
 github.com/sixnineone/meui-gl v0.5.45 h1:IuT3jsedsAKZlhUzf2zeinRMHEL4PJogu5eDfVP9mmU=
 github.com/sixnineone/meui-gl v0.5.45/go.mod h1:/CCSvNEEYgVxeZgdVMcWJMsoANSGi5MnmnFuRXVLD5o=
 github.com/sixnineone/meui-render v0.2.7 h1:+7l0stonfIx6OGSHdg9nUOUBBnxKFZNP/Gnuzm3yIKQ=
