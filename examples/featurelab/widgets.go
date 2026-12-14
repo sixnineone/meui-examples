@@ -76,7 +76,7 @@ type PinchPad struct {
 }
 
 func NewPinchPad() *PinchPad {
-	p := &PinchPad{scale: 1, boxX: 110, boxY: 60}
+	p := &PinchPad{BaseWidget: *meui.NewBaseWidget(), scale: 1, boxX: 110, boxY: 60}
 	p.SetOnMouseDown(func(x, y float32, button int) {
 		// Only start a drag when the press lands on the box.
 		if x >= p.boxX && y >= p.boxY && x <= p.boxX+100 && y <= p.boxY+100 {
@@ -179,7 +179,7 @@ type FilterSwatch struct {
 }
 
 func NewFilterSwatch() *FilterSwatch {
-	return &FilterSwatch{Color: 0xFFD32F2F, Filter: "none"}
+	return &FilterSwatch{BaseWidget: *meui.NewBaseWidget(), Color: 0xFFD32F2F, Filter: "none"}
 }
 
 // SetFilter applies a named matrix (called from Go buttons).

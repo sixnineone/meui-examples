@@ -202,10 +202,10 @@ Window {
               id: bounceList
               width: 320; height: 210
               scrollPhysics: "bouncing"
-              model: ["Pull past the top…", "…release and watch it spring back", "Rows 3–12 scroll normally", "Fling carries momentum", "Row five", "Row six", "Row seven", "Row eight", "Row nine — near the end", "Last row"]
+              model: ["0 · Pull past the top…", "1 · …release, watch it spring back", "2 · Rows scroll normally", "3 · Fling carries momentum", "4 · Row five", "5 · Row six", "6 · Row seven", "7 · Row eight", "8 · Near the end", "9 · Last row"]
               delegate: Rectangle {
                 height: 34; color: "#00000000"
-                Text { x: 10; y: 8; width: 290; height: 18; text: index + " · " + model; font.pixelSize: 13; color: "#e0e0e0" }
+                Text { x: 10; y: 8; width: 290; height: 18; text: model; font.pixelSize: 13; color: "#e0e0e0" }
               }
             }
 
@@ -214,10 +214,10 @@ Window {
               id: clampList
               width: 320; height: 210
               scrollPhysics: "clamping"
-              model: ["Hard edge, no overscroll", "Drag stops dead at the ends", "Rows 3–12 scroll normally", "Fling still carries momentum", "Row five", "Row six", "Row seven", "Row eight", "Row nine — near the end", "Last row"]
+              model: ["0 · Hard edge, no overscroll", "1 · Drag stops dead at the ends", "2 · Rows scroll normally", "3 · Fling carries momentum", "4 · Row five", "5 · Row six", "6 · Row seven", "7 · Row eight", "8 · Near the end", "9 · Last row"]
               delegate: Rectangle {
                 height: 34; color: "#00000000"
-                Text { x: 10; y: 8; width: 290; height: 18; text: index + " · " + model; font.pixelSize: 13; color: "#e0e0e0" }
+                Text { x: 10; y: 8; width: 290; height: 18; text: model; font.pixelSize: 13; color: "#e0e0e0" }
               }
             }
           }
@@ -296,7 +296,7 @@ Window {
                 id: labWeb
                 width: 320; height: 260
                 url: "https://example.com/"
-                placeholder: "WebView loads here on Android"
+                placeholder: "WebView (Android)"
               }
               HStack { spacing: 8; height: 36
                 Button { id: btnWebReload; text: "Reload"; width: 104; height: 36 }
@@ -321,16 +321,16 @@ Window {
               Label { text: "Locale-aware SpinBoxes"; width: 300; height: 20 }
 
               Label { text: "en-US — 1,234,567.89"; width: 300; height: 16 }
-              SpinBox { id: spUS; width: 320; height: 40; value: 1234567.89; decimals: 2 }
+              SpinBox { id: spUS; width: 320; height: 40; minimumValue: 0; maximumValue: 100000000; value: 1234567.89; decimals: 2 }
 
               Label { text: "de-DE — 1.234.567,89"; width: 300; height: 16 }
-              SpinBox { id: spDE; width: 320; height: 40; value: 1234567.89; decimals: 2 }
+              SpinBox { id: spDE; width: 320; height: 40; minimumValue: 0; maximumValue: 100000000; value: 1234567.89; decimals: 2 }
 
               Label { text: "en-IN — 12,34,567.89 (Indian grouping)"; width: 320; height: 16 }
-              SpinBox { id: spIN; width: 320; height: 40; value: 1234567.89; decimals: 2 }
+              SpinBox { id: spIN; width: 320; height: 40; minimumValue: 0; maximumValue: 100000000; value: 1234567.89; decimals: 2 }
 
               Label { text: "ja-JP — ¥1,234,568"; width: 300; height: 16 }
-              SpinBox { id: spJP; width: 320; height: 40; value: 1234567.89; decimals: 0 }
+              SpinBox { id: spJP; width: 320; height: 40; minimumValue: 0; maximumValue: 100000000; value: 1234567.89; decimals: 0 }
 
               Label { text: "State persistence round trip"; width: 300; height: 20 }
               Label { text: "Type below, switch tabs, relaunch the app — the text returns (STATE-1)."; width: 320; height: 34 }
