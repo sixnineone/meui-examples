@@ -280,7 +280,7 @@ Window {
             Layout.fillHeight: true
             VStack {
               width: 336
-              height: 1250
+              height: 1620
               spacing: 10
               margins: 12
 
@@ -309,6 +309,22 @@ Window {
                 Button { id: btnWebBack; text: "Back"; width: 88; height: 36 }
               }
               Label { id: webReadout; text: "web: idle"; width: 320; height: 18 }
+
+              Label { text: "Native view (framework Button by class name)"; width: 320; height: 20 }
+              NativeView {
+                id: labNative
+                width: 320; height: 64
+                className: "android.widget.Button"
+                placeholder: "NativeView (Android)"
+              }
+
+              Label { text: "Camera preview"; width: 250; height: 20 }
+              CameraPreview {
+                id: labCam
+                width: 320; height: 240
+                facing: "back"
+                placeholder: "Camera (Android, permission needed)"
+              }
             }
           }
         }

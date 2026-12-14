@@ -38,6 +38,10 @@ type Lab struct {
 	// WebHost, when set by the host app before Wire, feeds the
 	// WebView widget (native view on Android).
 	WebHost platform.WebViewHost
+	// NativeHost feeds the generic NativeView widget (PLUG-2).
+	NativeHost platform.NativeViewHost
+	// CameraHost feeds the CameraPreview widget (PLUG-2).
+	CameraHost platform.CameraHost
 	// OnSaveNow is called by the "Save state now" button; the host
 	// app's shell provides the real snapshot.
 	OnSaveNow func()
@@ -252,6 +256,18 @@ func (l *Lab) Wire() {
 			wv.GoBack()
 		}
 	})
+
+	// Generic native view + camera preview (PLUG-2).
+	if nv, ok := reg.Get("labNative").(*widgets.NativeView); ok && nv != nil {
+		if l.NativeHost != nil {
+			nv.SetHost(l.NativeHost)
+		}
+	}
+	if cp, ok := reg.Get("labCam").(*widgets.CameraPreview); ok && cp != nil {
+		if l.CameraHost != nil {
+			cp.SetHost(l.CameraHost)
+		}
+	}
 
 	// ── Locale ────────────────────────────────────────────────────────────
 	setLocale := func(id, tag string, decimals int) {
