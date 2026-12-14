@@ -175,11 +175,14 @@ Window {
               Label { id: pinchReadout; text: "scale: 1.00"; width: 250; height: 18 }
 
               Label { text: "Double-tap to reset colour"; width: 250; height: 20 }
-              Rectangle {
-                id: dtapBox
-                width: 236; height: 64; radius: 12; color: "#c62828"
-                Text { text: "double-tap me"; width: 236; height: 64; horizontalAlignment: "center"; verticalAlignment: "center"; font.pixelSize: 15; color: "#ffffff" }
-                MouseArea { id: dtapArea; x: 0; y: 0; width: 236; height: 64 }
+              MouseArea {
+                id: dtapArea
+                width: 236; height: 64
+                Rectangle {
+                  id: dtapBox
+                  width: 236; height: 64; radius: 12; color: "#c62828"
+                  Text { text: "double-tap me"; width: 236; height: 64; horizontalAlignment: "center"; verticalAlignment: "center"; font.pixelSize: 15; color: "#ffffff" }
+                }
               }
               Label { id: dtapReadout; text: "double-taps: 0"; width: 250; height: 18 }
 
