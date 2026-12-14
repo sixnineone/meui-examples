@@ -1,0 +1,44 @@
+name: android-smoke
+
+# Emulator regression gate (TEST-2): installs the three APKs on an
+# Android emulator and asserts status-bar visibility, list scroll,
+# and keyboard+typing. Requires KVM on the runner (standard on
+# GitHub Linux runners with /dev/kvm access via the emulator action).
+
+on:
+  workflow_dispatch:
+    inputs:
+      soak:
+        description: "Soak cycles"
+        default: "3"
+        required: false
+  schedule:
+    - cron: "0 6 * * 1" # weekly, Mondays 06:00 UTC
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25"
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Build APKs
+        run: |
+          # Replace with the project's APK build (meui-cli) producing
+          # x86_64 hummock.apk + device-demo.apk into ./dist-x86_64.
+          echo "wire APK build here"
+      - name: Run emulator smoke harness
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          script: |
+            go run ./cmd/tools/androidsmoke -dist ./dist-x86_64 -soak ${{ inputs.soak || '3' }} -max-p95-ms 200

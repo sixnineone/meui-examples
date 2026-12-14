@@ -10,6 +10,9 @@
 //   - device-demo: tap a text field -> soft keyboard appears ->
 //     typed text lands in the field
 //
+// Flags: -soak N repeats the full cycle N times; -max-p95-ms B fails
+// when the demo's gfxinfo p95 frame time exceeds B milliseconds.
+//
 // Pixel assertions run on raw screencap frames (no image libraries):
 // PNG decoding via the standard library. Any failure prints a
 // per-check report and exits 1; -json emits the same as JSON for CI.
@@ -65,6 +68,7 @@ var (
 	jsonOut   = flag.Bool("json", false, "print JSON report")
 	keepShots = flag.String("shots", "", "directory to save failure screenshots (default: temp)")
 	soakN     = flag.Int("soak", 1, "repeat the launch/scroll/keyboard cycle N times (soak)")
+	maxP95Ms  = flag.Float64("max-p95-ms", 0, "fail if gfxinfo p95 frame time exceeds this (0 = report only)")
 )
 
 func adb(args ...string) (string, error) {
@@ -184,6 +188,10 @@ func main() {
 		if rep.Gfx != nil {
 			fmt.Printf("gfxinfo %s: frames=%d p50=%.2fms p95=%.2fms p99=%.2fms\n", rep.Gfx.Package, rep.Gfx.TotalFrames, rep.Gfx.P50Ms, rep.Gfx.P95Ms, rep.Gfx.P99Ms)
 		}
+	}
+	if *maxP95Ms > 0 && rep.Gfx != nil && rep.Gfx.P95Ms > *maxP95Ms {
+		fmt.Printf("FAIL budget: p95=%.2fms > max %.2fms\n", rep.Gfx.P95Ms, *maxP95Ms)
+		os.Exit(1)
 	}
 	if rep.Failed > 0 {
 		os.Exit(1)
