@@ -248,7 +248,7 @@ Window {
 
 
               Label { text: "password"; width: 250; height: 16 }
-              TextField { id: tfPassword; width: 320; height: 44; inputType: "password"; placeholderText: "••••••••" }
+              TextField { id: tfPassword; width: 320; height: 44; inputType: "password"; placeholderText: "password" }
 
 
               Label { text: "Double-tap a word to select it; drag handles"; width: 320; height: 18 }
