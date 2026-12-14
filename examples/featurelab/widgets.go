@@ -43,7 +43,7 @@ func init() {
 		ID:         "example.featurelab",
 		Version:    "1.0.0",
 		APIVersion: plugin.APIVersion,
-		Widgets:    []string{"PinchPad", "FilterSwatch"},
+		Widgets:    []string{"PinchPad", "FilterSwatch", "TapBox"},
 	}}}
 	if err := plugin.Register(p); err != nil {
 		panic("featurelab plugin: " + err.Error())
@@ -52,6 +52,8 @@ func init() {
 		[]string{"label"})
 	qml.RegisterWidget("FilterSwatch", func() meui.Widget { return NewFilterSwatch() },
 		[]string{"color", "filter"})
+	qml.RegisterWidget("TapBox", func() meui.Widget { return NewTapBox() },
+		[]string{"label", "color"})
 }
 
 // --- PinchPad ---------------------------------------------------------------
@@ -221,3 +223,64 @@ func (f *FilterSwatch) SetBoundProperty(name string, value interface{}) {
 		}
 	}
 }
+
+// --- TapBox -----------------------------------------------------------------
+
+// TapBox is a double-tap surface: it implements meui.DoubleTapTarget
+// directly (the arena recognizer walks ancestors from the hit
+// widget), paints its own rounded rect + label, and reports taps.
+type TapBox struct {
+	meui.BaseWidget
+	Label string
+	Color graphics.Color
+	// OnDoubleTapCb fires on each recognised double-tap.
+	OnDoubleTapCb func()
+}
+
+func NewTapBox() *TapBox {
+	return &TapBox{BaseWidget: *meui.NewBaseWidget(), Label: "double-tap me", Color: 0xFFC62828}
+}
+
+// OnDoubleTap implements meui.DoubleTapTarget.
+func (t *TapBox) OnDoubleTap(x, y float32) {
+	if t.OnDoubleTapCb != nil {
+		t.OnDoubleTapCb()
+	}
+}
+
+func (t *TapBox) Paint(canvas *graphics.Canvas, rect graphics.Rect) {
+	if !t.Visible() {
+		return
+	}
+	paint := graphics.NewPaint()
+	paint.SetColor(t.Color)
+	canvas.DrawRoundedRect(rect, 12, 12, paint)
+	fg := graphics.NewPaint()
+	fg.SetColor(0xFFFFFFFF)
+	font := graphics.SystemFont
+	if font != nil && t.Label != "" {
+		tw := font.TextWidth(t.Label)
+		canvas.DrawText(t.Label, rect.X+(rect.Width-tw)/2, rect.Y+rect.Height/2, font, fg)
+	}
+}
+
+// SetBoundProperty implements QML binding for label/color.
+func (t *TapBox) SetBoundProperty(name string, value interface{}) {
+	switch name {
+	case "label":
+		if s, ok := value.(string); ok {
+			t.Label = s
+		}
+	case "color":
+		if c, ok := value.(graphics.Color); ok {
+			t.Color = c
+		} else if s, ok := value.(string); ok {
+			if col, ok2 := parseHexColor(s); ok2 {
+				t.Color = col
+			}
+		}
+	}
+	t.MarkForRedraw()
+}
+
+var _ meui.DoubleTapTarget = (*TapBox)(nil)
