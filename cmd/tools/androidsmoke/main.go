@@ -1,0 +1,262 @@
+// Command androidsmoke is the TEST-2 emulator regression harness.
+//
+// It installs the APKs, launches each app, and asserts the behaviours
+// that regressed silently on device before:
+//
+//   - system status bar visible over the app's own background
+//     (top band is the app colour, not the platform scrim/navy)
+//   - Hummock Library is a cover-fitted delegate list that scrolls
+//     (content moves after a swipe)
+//   - device-demo: tap a text field -> soft keyboard appears ->
+//     typed text lands in the field
+//
+// Pixel assertions run on raw screencap frames (no image libraries):
+// PNG decoding via the standard library. Any failure prints a
+// per-check report and exits 1; -json emits the same as JSON for CI.
+package main
+
+import (
+	"bytes"
+	"encoding/json"
+	"flag"
+	"fmt"
+	"image"
+	"image/png"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"time"
+)
+
+// check is one named assertion result.
+type check struct {
+	Name   string `json:"name"`
+	App    string `json:"app"`
+	OK     bool   `json:"ok"`
+	Detail string `json:"detail,omitempty"`
+}
+
+type report struct {
+	Checks []check `json:"checks"`
+	Passed int     `json:"passed"`
+	Failed int     `json:"failed"`
+	Serial string  `json:"serial,omitempty"`
+}
+
+var (
+	adbPath   = flag.String("adb", "", "adb binary (default: $ANDROID_SDK_ROOT/platform-tools/adb or PATH)")
+	distDir   = flag.String("dist", "", "directory holding x86_64 APKs (hummock.apk, device-demo.apk)")
+	jsonOut   = flag.Bool("json", false, "print JSON report")
+	keepShots = flag.String("shots", "", "directory to save failure screenshots (default: temp)")
+)
+
+func adb(args ...string) (string, error) {
+	cmd := exec.Command(adbBin(), args...)
+	var out, errb bytes.Buffer
+	cmd.Stdout = &out
+	cmd.Stderr = &errb
+	err := cmd.Run()
+	return strings.TrimSpace(out.String()), err
+}
+
+func adbBin() string {
+	if *adbPath != "" {
+		return *adbPath
+	}
+	if sdk := os.Getenv("ANDROID_SDK_ROOT"); sdk != "" {
+		p := filepath.Join(sdk, "platform-tools", "adb")
+		if _, err := os.Stat(p); err == nil {
+			return p
+		}
+	}
+	return "adb"
+}
+
+func screencap() (image.Image, error) {
+	cmd := exec.Command(adbBin(), "exec-out", "screencap", "-p")
+	var out bytes.Buffer
+	cmd.Stdout = &out
+	if err := cmd.Run(); err != nil {
+		return nil, err
+	}
+	img, _, err := image.Decode(bytes.NewReader(out.Bytes()))
+	return img, err
+}
+
+// sample returns the RGB at (x,y) normalised 0..255.
+func sample(img image.Image, x, y int) (int, int, int) {
+	r, g, b, _ := img.At(x, y).RGBA()
+	return int(r >> 8), int(g >> 8), int(b >> 8)
+}
+
+func near(r1, g1, b1, r2, g2, b2, tol int) bool {
+	d := func(a, b int) int {
+		if a < b {
+			return b - a
+		}
+		return a - b
+	}
+	return d(r1, r2) <= tol && d(g1, g2) <= tol && d(b1, b2) <= tol
+}
+
+func (r *report) add(app, name string, ok bool, detail string) {
+	r.Checks = append(r.Checks, check{Name: name, App: app, OK: ok, Detail: detail})
+	if ok {
+		r.Passed++
+	} else {
+		r.Failed++
+		fmt.Printf("FAIL %s/%s: %s\n", app, name, detail)
+	}
+}
+
+func launch(pkg string) {
+	_, _ = adb("shell", "am", "force-stop", pkg)
+	_, _ = adb("shell", "monkey", "-p", pkg, "-c", "android.intent.category.LAUNCHER", "1")
+	time.Sleep(6 * time.Second)
+}
+
+func main() {
+	flag.Parse()
+	if *distDir == "" {
+		fmt.Fprintln(os.Stderr, "-dist is required (directory with hummock.apk and device-demo.apk)")
+		os.Exit(2)
+	}
+	rep := report{}
+	if s, err := adb("devices"); err == nil {
+		for _, line := range strings.Split(s, "\n") {
+			if strings.Contains(line, "\tdevice") {
+				rep.Serial = strings.Fields(line)[0]
+				break
+			}
+		}
+	}
+	if rep.Serial == "" {
+		fmt.Fprintln(os.Stderr, "no adb device attached")
+		os.Exit(2)
+	}
+	shots := *keepShots
+	if shots == "" {
+		shots = os.TempDir()
+	}
+
+	hummock := filepath.Join(*distDir, "hummock.apk")
+	demo := filepath.Join(*distDir, "device-demo.apk")
+	if out, err := adb("install", "-r", hummock); err != nil || !strings.Contains(out, "Success") {
+		fmt.Fprintf(os.Stderr, "install hummock failed: %v %s\n", err, out)
+		os.Exit(2)
+	}
+	if out, err := adb("install", "-r", demo); err != nil || !strings.Contains(out, "Success") {
+		fmt.Fprintf(os.Stderr, "install device-demo failed: %v %s\n", err, out)
+		os.Exit(2)
+	}
+
+	// --- Hummock: chrome + scroll -------------------------------------
+	launch("com.sixnineone.hummock")
+	if img, err := screencap(); err != nil {
+		rep.add("hummock", "launch", false, err.Error())
+	} else {
+		rep.add("hummock", "launch", true, "")
+		w := img.Bounds().Dx()
+		// Cream app background (#F7F3E9) must reach the very top rows:
+		// the status bar is transparent over the app paint. The old bug
+		// showed the platform scrim (26,27,32) or navy (26,26,46) here.
+		r, g, b := sample(img, w/2, 100)
+		cream := near(r, g, b, 247, 243, 233, 12)
+		scrim := near(r, g, b, 26, 27, 32, 12) || near(r, g, b, 26, 26, 46, 12)
+		rep.add("hummock", "status-bar-over-app-bg", cream && !scrim,
+			fmt.Sprintf("top-centre pixel (%d,%d,%d), want cream (247,243,233)", r, g, b))
+		// Scroll: swipe up in the list, expect content change.
+		before, _ := screencap()
+		_, _ = adb("shell", "input", "swipe", "540", "1500", "540", "600", "300")
+		time.Sleep(2 * time.Second)
+		after, _ := screencap()
+		moved := false
+		if before != nil && after != nil {
+			// Compare a mid-list row band.
+			for y := 700; y < 900 && !moved; y += 20 {
+				r1, g1, b1 := sample(before, 540, y)
+				r2, g2, b2 := sample(after, 540, y)
+				if !near(r1, g1, b1, r2, g2, b2, 30) {
+					moved = true
+				}
+			}
+		}
+		rep.add("hummock", "list-scrolls-on-drag", moved, "list content did not move after swipe")
+		if !moved {
+			saveShot(before, filepath.Join(shots, "hummock-noscroll.png"))
+		}
+	}
+
+	// --- Device demo: keyboard -----------------------------------------
+	launch("com.sixnineone.devicedemo")
+	_, _ = adb("shell", "input", "swipe", "540", "1600", "540", "500", "300")
+	time.Sleep(1 * time.Second)
+	_, _ = adb("shell", "input", "swipe", "540", "1600", "540", "500", "300")
+	time.Sleep(1 * time.Second)
+	_, _ = adb("shell", "input", "tap", "400", "912") // Text entry field
+	time.Sleep(2 * time.Second)
+	if img, err := screencap(); err == nil {
+		// Keyboard occupies the bottom ~40%: sample a known key area
+		// (bottom rows should be light keyboard surface, not app black).
+		h := img.Bounds().Dy()
+		r, g, b := sample(img, img.Bounds().Dx()/2, h-300)
+		kb := (r+g+b)/3 > 150 // Gboard light surface
+		rep.add("device-demo", "keyboard-appears-on-tap", kb,
+			fmt.Sprintf("bottom sample (%d,%d,%d), want light keyboard surface", r, g, b))
+		if !kb {
+			saveShot(img, filepath.Join(shots, "demo-nokeyboard.png"))
+		}
+		_, _ = adb("shell", "input", "text", "Hello123")
+		time.Sleep(1 * time.Second)
+		if img2, err := screencap(); err == nil {
+			// The typed text renders in the field (upper area). We
+			// can't OCR; assert the field region changed vs the
+			// pre-type frame in the field band.
+			rep.add("device-demo", "typing-lands", regionChanged(img, img2, 40, 800, 700, 1000),
+				"field region unchanged after typing")
+		}
+	} else {
+		rep.add("device-demo", "keyboard-appears-on-tap", false, err.Error())
+	}
+
+	// --- Report ---------------------------------------------------------
+	if *jsonOut {
+		enc, _ := json.MarshalIndent(rep, "", "  ")
+		fmt.Println(string(enc))
+	} else {
+		fmt.Printf("\nandroidsmoke: %d passed, %d failed (device %s)\n", rep.Passed, rep.Failed, rep.Serial)
+	}
+	if rep.Failed > 0 {
+		os.Exit(1)
+	}
+}
+
+// regionChanged reports whether any sampled pixel in the rect differs.
+func regionChanged(a, b image.Image, x0, y0, x1, y1 int) bool {
+	if a == nil || b == nil {
+		return false
+	}
+	for y := y0; y < y1; y += 8 {
+		for x := x0; x < x1; x += 8 {
+			r1, g1, b1 := sample(a, x, y)
+			r2, g2, b2 := sample(b, x, y)
+			if !near(r1, g1, b1, r2, g2, b2, 40) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func saveShot(img image.Image, path string) {
+	if img == nil {
+		return
+	}
+	f, err := os.Create(path)
+	if err != nil {
+		return
+	}
+	defer f.Close()
+	_ = png.Encode(f, img)
+}
