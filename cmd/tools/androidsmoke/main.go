@@ -303,21 +303,28 @@ func runCycle(rep *report, shots string, iter int) {
 			saveShot(img, filepath.Join(shots, "demo-nokeyboard.png"))
 		}
 		if !kb {
-			// One retry: re-run the slow drags + tap (the first
-			// sequence may have overshot or undershot the field).
+			// Retry: re-run the slow drags, then tap the alternate
+			// resting height (the field rests at y~925 or y~985
+			// depending on fling settle; 960 sits between, 900/1010
+			// cover the extremes).
 			for i := 0; i < 2; i++ {
 				_, _ = adb("shell", "input", "swipe", "540", "1600", "540", "500", "1000")
 				time.Sleep(2 * time.Second)
 			}
-			_, _ = adb("shell", "input", "tap", "400", "960")
-			time.Sleep(2 * time.Second)
-			if imgR, errR := screencap(); errR == nil {
-				r, g, b := sample(imgR, imgR.Bounds().Dx()/2, imgR.Bounds().Dy()-300)
-				kb = (r+g+b)/3 > 150
-				rep.add("device-demo", "keyboard-appears-on-tap-retry", kb,
-					fmt.Sprintf("retry bottom sample (%d,%d,%d)", r, g, b))
-				img = imgR
+			for _, ty := range []string{"900", "1010"} {
+				_, _ = adb("shell", "input", "tap", "400", ty)
+				time.Sleep(2 * time.Second)
+				if imgR, errR := screencap(); errR == nil {
+					r, g, b := sample(imgR, imgR.Bounds().Dx()/2, imgR.Bounds().Dy()-300)
+					kb = (r+g+b)/3 > 150
+					img = imgR
+					if kb {
+						break
+					}
+				}
 			}
+			rep.add("device-demo", "keyboard-appears-on-tap-retry", kb,
+				"keyboard still absent after alternate-height taps")
 		}
 		_, _ = adb("shell", "input", "text", "Hello123")
 		time.Sleep(1 * time.Second)
