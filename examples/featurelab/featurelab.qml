@@ -280,7 +280,7 @@ Window {
             Layout.fillHeight: true
             VStack {
               width: 336
-              height: 1830
+              height: 1960
               spacing: 10
               margins: 12
 
@@ -296,6 +296,13 @@ Window {
                 Button { id: btnClearFilter; text: "Clear"; width: 88; height: 36 }
               }
               Label { id: filterReadout; text: "filter: none"; width: 300; height: 18 }
+
+              Label { text: "Path clip (diamond ClipPath planes)"; width: 320; height: 20 }
+              ClipDiamond {
+                id: clipDemo
+                width: 320; height: 120
+                label: "clipped by diamond planes"
+              }
 
               Label { text: "Native WebView"; width: 250; height: 20 }
               WebView {
@@ -345,7 +352,7 @@ Window {
             Layout.fillHeight: true
             VStack {
               width: 336
-              height: 950
+              height: 1180
               spacing: 10
               margins: 12
 
@@ -370,6 +377,16 @@ Window {
               Slider { id: slPersist; width: 320; height: 28; value: 65 }
               Label { id: persistReadout; text: "persisted: —"; width: 320; height: 18 }
               Button { id: btnSaveNow; text: "Save state now"; width: 160; height: 36 }
+
+              Label { text: "Multi-window state (STATE-1)"; width: 300; height: 20 }
+              Label { text: "Open a second window, type in it, save, relaunch — both windows restore (multi envelope)."; width: 320; height: 34 }
+              Button { id: btnOpenSecondary; text: "Open secondary window"; width: 220; height: 36 }
+              Label { id: secondaryReadout; text: "secondary: not opened"; width: 320; height: 18 }
+
+              Label { text: "Renderer raster mode"; width: 300; height: 20 }
+              Label { id: rasterReadout; text: "raster: —"; width: 320; height: 18 }
+              Label { text: "Plugins (PLUG-1 registry)"; width: 300; height: 20 }
+              Label { id: pluginReadout; text: "plugins: —"; width: 320; height: 18 }
             }
           }
         }

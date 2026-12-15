@@ -34,7 +34,7 @@ func parseHexColor(s string) (graphics.Color, bool) {
 //   PinchPad    — implements meui.ScaleTarget (pinch) and drags.
 //   FilterSwatch— paints its colour through a colour-matrix Paint.
 //
-// Registered types: "PinchPad", "FilterSwatch".
+// Registered types: "PinchPad", "FilterSwatch", "TapBox", "ClipDiamond".
 
 type featurePlugin struct{ plugin.Base }
 
@@ -54,6 +54,8 @@ func init() {
 		[]string{"color", "filter"})
 	qml.RegisterWidget("TapBox", func() meui.Widget { return NewTapBox() },
 		[]string{"label", "color"})
+	qml.RegisterWidget("ClipDiamond", func() meui.Widget { return NewClipDiamond() },
+		[]string{"label"})
 }
 
 // --- PinchPad ---------------------------------------------------------------
@@ -293,3 +295,63 @@ func (t *TapBox) SetBoundProperty(name string, value interface{}) {
 
 var _ meui.DoubleTapTarget = (*TapBox)(nil)
 var _ meui.PressOwner = (*TapBox)(nil)
+
+// --- ClipDiamond ------------------------------------------------------------
+
+// ClipDiamond paints a full-rect fill through a diamond ClipPath, so
+// only the diamond interior shows. Exercises the path-clip plane
+// plumbing: GL backend (clip planes in sdf8 uniforms) and the SDL
+// GPU adapter (planes on SDF quads, rect-clip bounds on textured
+// draws). If ClipPath is unsupported it reports false and the demo
+// falls back to an unclipped rect with a note.
+type ClipDiamond struct {
+	meui.BaseWidget
+	Label string
+}
+
+func NewClipDiamond() *ClipDiamond {
+	return &ClipDiamond{BaseWidget: *meui.NewBaseWidget(), Label: "clip path (diamond)"}
+}
+
+func (d *ClipDiamond) Paint(canvas *graphics.Canvas, rect graphics.Rect) {
+	if !d.Visible() {
+		return
+	}
+	path := graphics.NewPath()
+	cx, cy := rect.X+rect.Width/2, rect.Y+rect.Height/2
+	path.MoveTo(graphics.Point{X: cx, Y: rect.Y + 4})
+	path.LineTo(graphics.Point{X: rect.X + rect.Width - 4, Y: cy})
+	path.LineTo(graphics.Point{X: cx, Y: rect.Y + rect.Height - 4})
+	path.LineTo(graphics.Point{X: rect.X + 4, Y: cy})
+	path.Close()
+
+	paint := graphics.NewPaint()
+	paint.SetColor(0xFF00897B)
+	canvas.Save()
+	clipped := canvas.ClipPath(path)
+	canvas.DrawRect(rect, paint)
+	canvas.Restore()
+
+	if !clipped {
+		// No clip support on this backend: note it on the surface.
+		paint.SetColor(0xFFC62828)
+		canvas.DrawRect(graphics.Rect{X: rect.X, Y: rect.Y, Width: rect.Width, Height: 6}, paint)
+	}
+	fg := graphics.NewPaint()
+	fg.SetColor(0xFFFFFFFF)
+	font := graphics.SystemFont
+	if font != nil && d.Label != "" {
+		tw := font.TextWidth(d.Label)
+		canvas.DrawText(d.Label, rect.X+(rect.Width-tw)/2, cy+5, font, fg)
+	}
+}
+
+// SetBoundProperty implements QML binding for label.
+func (d *ClipDiamond) SetBoundProperty(name string, value interface{}) {
+	if name == "label" {
+		if s, ok := value.(string); ok {
+			d.Label = s
+			d.MarkForRedraw()
+		}
+	}
+}

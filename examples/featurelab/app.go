@@ -5,10 +5,12 @@
 //	Gestures — pinch ScaleTarget + drag (PinchPad), double-tap MouseArea.
 //	Scroll   — clamping vs bouncing ScrollPhysics (QML property).
 //	Text     — keyboard input types, word-select + handles (readout).
-//	Filter   — colour-matrix filters (FilterSwatch paints) and the
-//	           native WebView (host wired from the app facade).
+//	Filter   — colour-matrix filters (FilterSwatch paints), path-clip
+//	           planes (ClipDiamond) and the native WebView/NativeView/
+//	           MapView/CameraPreview hosts (wired from the app facade).
 //	Locale   — locale SpinBoxes (Go-set Locale) + STATE-1 persistence
-//	           (the shell snapshots; relaunch restores).
+//	           (single + multi-window; relaunch restores), the raster
+//	           mode readout and the PLUG-1 registry listing.
 //
 // Wiring is in Go, like demoapp: the features under test are Go APIs
 // as much as QML, and a button that does nothing is visible on screen.
@@ -17,11 +19,14 @@ package featurelab
 import (
 	_ "embed"
 	"fmt"
+	"os"
+	"strings"
 	"time"
 
 	"github.com/sixnineone/meui"
 	"github.com/sixnineone/meui/graphics"
 	"github.com/sixnineone/meui/platform"
+	"github.com/sixnineone/meui/plugin"
 	"github.com/sixnineone/meui/qml"
 	"github.com/sixnineone/meui/theme"
 	"github.com/sixnineone/meui/widgets"
@@ -45,6 +50,11 @@ type Lab struct {
 	// OnSaveNow is called by the "Save state now" button; the host
 	// app's shell provides the real snapshot.
 	OnSaveNow func()
+	// OnOpenSecondary, when set by the host app, opens the secondary
+	// demo window (its own root + platform window, bound into the
+	// shell's multi-window persistence) and returns a status line
+	// for the readout.
+	OnOpenSecondary func() string
 }
 
 // New parses the scene WITHOUT wiring (same forced order as demoapp:
@@ -295,4 +305,39 @@ func (l *Lab) Wire() {
 		}
 		l.setText("persistReadout", fmt.Sprintf("saved at %s — relaunch to verify", time.Now().Format("15:04:05")))
 	})
+
+	// Multi-window STATE-1: host opens + binds the secondary window.
+	l.onClick("btnOpenSecondary", func() {
+		if l.OnOpenSecondary == nil {
+			l.setText("secondaryReadout", "secondary: host does not support it")
+			return
+		}
+		l.setText("secondaryReadout", l.OnOpenSecondary())
+	})
+
+	// Renderer raster mode (env-gated in the shim; on Android the
+	// sysprops debug.meui.meui_raster_* don't reach os.Getenv, so
+	// this readout is accurate on desktop and best-effort there).
+	rasterMode := "direct"
+	switch {
+	case envIsSet("MEUI_RASTER_THREAD"):
+		rasterMode = "raster-thread (shared ctx, 2 frames in flight)"
+	case envIsSet("MEUI_RASTER_RECORD"):
+		rasterMode = "record+replay (same thread)"
+	}
+	l.setText("rasterReadout", "raster: "+rasterMode)
+
+	// Plugin registry (PLUG-1): featurelab's own plugin plus any the
+	// host app linked (plugincamera/pluginmaps/pluginpush stubs...).
+	ids := plugin.Registered()
+	if len(ids) == 0 {
+		l.setText("pluginReadout", "plugins: (none)")
+	} else {
+		l.setText("pluginReadout", "plugins: "+fmt.Sprint(ids))
+	}
 }
+
+// envIsSet reports whether an env var is set to "1".
+func envIsSet(name string) bool { return os.Getenv(name) == "1" }
+
+var _ = strings.TrimSpace // (kept for future readout formatting)
