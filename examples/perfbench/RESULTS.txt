@@ -122,3 +122,16 @@ toolchain) is Impeller-only on Linux desktop; the legacy Skia raster
 (--enable-impeller=false) was removed in Flutter 3.22+. A Skia number
 would require an older Flutter SDK (<=3.22) which is not installed in
 this environment. All comparisons above are Impeller vs MeUI GL.
+
+--- FRAME-3 shared-context raster thread (gaps sprint, 2026-12-15, Xvfb/llvmpipe, 10s uncapped) ---
+Direct:        fps 17.4, wall p50 51.0ms, p95 96.1ms, 174 frames
+Raster-thread: fps 16.7, wall p50 55.3ms, p95 97.2ms, 167 frames (shared ctx2, per-context SDF VAO, 2-deep handoff ~3µs)
+Pixel diff direct-vs-raster: AE ~0 outside the known TextField-interior
+capability delta (same delta same-thread record mode shows).
+Decision: raster-thread stays opt-in (MEUI_RASTER_THREAD=1), direct
+remains default. On llvmpipe the record+replay double work costs ~4%
+wall; on real GPUs paint is <1ms (see rounds above) so overlap hides
+replay entirely. Default-on waits for RenderOffscreen capture into
+the recorded stream (the remaining true-concurrency blocker: UI
+offscreen rasterization currently takes the TestDevice software path
+in record mode).
