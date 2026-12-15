@@ -116,3 +116,9 @@ State/Transition, scale/rotation/transformOrigin). All existing
 fling/purchase tests pass; screenshots unchanged. Emulator scroll
 gfxinfo unchanged in shape (host-GL transport bound); smoothness
 win is in frame-clock integration + single velocity model.
+
+Legacy Skia baseline: NOT MEASURED. Flutter 3.50.3 (the installed
+toolchain) is Impeller-only on Linux desktop; the legacy Skia raster
+(--enable-impeller=false) was removed in Flutter 3.22+. A Skia number
+would require an older Flutter SDK (<=3.22) which is not installed in
+this environment. All comparisons above are Impeller vs MeUI GL.
