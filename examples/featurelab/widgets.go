@@ -329,7 +329,10 @@ func (d *ClipDiamond) Paint(canvas *graphics.Canvas, rect graphics.Rect) {
 	paint.SetColor(0xFF00897B)
 	canvas.Save()
 	clipped := canvas.ClipPath(path)
-	canvas.DrawRect(rect, paint)
+	// Rounded-rect fill takes the SDF batch path, which carries the
+	// clip planes; plain DrawRect (rect program) is scissor-only on
+	// both backends and would ignore them.
+	canvas.DrawRoundedRect(rect, 0, 0, paint)
 	canvas.Restore()
 
 	if !clipped {
