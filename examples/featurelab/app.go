@@ -263,6 +263,11 @@ func (l *Lab) Wire() {
 			nv.SetHost(l.NativeHost)
 		}
 	}
+	if mv, ok := reg.Get("labMap").(*widgets.MapView); ok && mv != nil {
+		if l.NativeHost != nil {
+			mv.SetHost(l.NativeHost)
+		}
+	}
 	if cp, ok := reg.Get("labCam").(*widgets.CameraPreview); ok && cp != nil {
 		if l.CameraHost != nil {
 			cp.SetHost(l.CameraHost)

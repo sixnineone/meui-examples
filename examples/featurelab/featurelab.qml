@@ -280,7 +280,7 @@ Window {
             Layout.fillHeight: true
             VStack {
               width: 336
-              height: 1620
+              height: 1830
               spacing: 10
               margins: 12
 
@@ -316,6 +316,13 @@ Window {
                 width: 320; height: 64
                 className: "android.widget.Button"
                 placeholder: "NativeView (Android)"
+              }
+
+              Label { text: "Map (Play Services when linked)"; width: 320; height: 20 }
+              MapView {
+                id: labMap
+                width: 320; height: 180
+                placeholder: "Map (no Play Services on this build)"
               }
 
               Label { text: "Camera preview"; width: 250; height: 20 }
