@@ -1,0 +1,81 @@
+{
+  "modules": [
+    {
+      "name": "meui",
+      "module": "github.com/sixnineone/meui",
+      "dir": "../github.com/sixnineone/meui",
+      "latest": "v0.9.42",
+      "tags": 178
+    },
+    {
+      "name": "meui-android",
+      "module": "github.com/sixnineone/meui-android",
+      "dir": "meui-android",
+      "latest": "v0.2.7",
+      "tags": 25
+    },
+    {
+      "name": "meui-examples",
+      "module": "github.com/sixnineone/meui-examples",
+      "dir": "meui-examples",
+      "latest": "v0.1.125",
+      "tags": 126
+    },
+    {
+      "name": "meui-gl",
+      "module": "github.com/sixnineone/meui-gl",
+      "dir": "meui-gl",
+      "latest": "v0.5.52",
+      "tags": 74
+    },
+    {
+      "name": "meui-ios",
+      "module": "github.com/sixnineone/meui-ios",
+      "dir": "meui-ios",
+      "latest": "v0.1.3",
+      "tags": 4
+    },
+    {
+      "name": "meui-mobile",
+      "module": "github.com/sixnineone/meui-mobile",
+      "dir": "meui-mobile",
+      "latest": "v0.5.7",
+      "tags": 35
+    },
+    {
+      "name": "meui-render",
+      "module": "github.com/sixnineone/meui-render",
+      "dir": "meui-render",
+      "latest": "v0.3.12",
+      "tags": 15
+    },
+    {
+      "name": "meui-render-gl",
+      "module": "github.com/sixnineone/meui-render-gl",
+      "dir": "meui-render-gl",
+      "latest": "v0.3.37",
+      "tags": 44
+    },
+    {
+      "name": "meui-render-sdlgpu",
+      "module": "github.com/sixnineone/meui-render-sdlgpu",
+      "dir": "meui-render-sdlgpu",
+      "latest": "v0.2.13",
+      "tags": 24
+    },
+    {
+      "name": "meui-sdl",
+      "module": "github.com/sixnineone/meui-sdl",
+      "dir": "meui-sdl",
+      "latest": "v0.1.19",
+      "tags": 20
+    },
+    {
+      "name": "meui-shaders",
+      "module": "github.com/sixnineone/meui-shaders",
+      "dir": "meui-shaders",
+      "latest": "v0.4.1",
+      "tags": 7
+    }
+  ]
+}
